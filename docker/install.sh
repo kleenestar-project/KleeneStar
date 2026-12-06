@@ -14,12 +14,12 @@
 # Usage:   curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash
 #          or: sudo ./install.sh [IMAGE]
 #          or: sudo ./install.sh --image IMAGE
-#          or: curl -fsSL <url> | sudo bash -s -- rschwarzer/kleenestar:0.0.4-alpha
+#          or: curl -fsSL <url> | sudo bash -s -- rschwarzer/kleenestar:0.0.5-alpha
 # The image can be passed as the first argument or with --image/-i; it wins over KLEENESTAR_IMAGE.
 # Options (environment variables, all optional; with sudo pass them after it:
 #          curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 bash):
 #   KLEENESTAR_DIR           installation directory                (default: /opt/kleenestar)
-#   KLEENESTAR_IMAGE         image to run, or pass it as argument  (default: rschwarzer/kleenestar:0.0.4-alpha)
+#   KLEENESTAR_IMAGE         image to run, or pass it as argument  (default: rschwarzer/kleenestar:0.0.5-alpha)
 #   KLEENESTAR_PORT          host port                             (default: 80)
 #   KLEENESTAR_EXTERNAL_URI  public base URI                       (default: http://<hostname>:<port>/)
 #   KLEENESTAR_UID           numeric user id of the container user (default: 1654, the "app" user of .NET images)
@@ -32,7 +32,7 @@ main() {
 
 usage() {
 	echo "Usage: install.sh [IMAGE] | [--image IMAGE] [--help]"
-	echo "  IMAGE, --image, -i   image to run (default: \$KLEENESTAR_IMAGE or rschwarzer/kleenestar:0.0.4-alpha)"
+	echo "  IMAGE, --image, -i   image to run (default: \$KLEENESTAR_IMAGE or rschwarzer/kleenestar:0.0.5-alpha)"
 }
 
 ARG_IMAGE=""
@@ -50,7 +50,7 @@ done
 [ -z "$ARG_IMAGE" ] || KLEENESTAR_IMAGE="$ARG_IMAGE"
 
 KLEENESTAR_DIR="${KLEENESTAR_DIR:-/opt/kleenestar}"
-KLEENESTAR_IMAGE="${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.4-alpha}"
+KLEENESTAR_IMAGE="${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.5-alpha}"
 KLEENESTAR_PORT="${KLEENESTAR_PORT:-80}"
 KLEENESTAR_UID="${KLEENESTAR_UID:-1654}"
 CONTAINER=kleenestar
@@ -232,7 +232,7 @@ services:
   kleenestar:
     hostname: ks
     container_name: kleenestar
-    image: ${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.4-alpha}
+    image: ${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.5-alpha}
     ports:
       - "${KLEENESTAR_PORT:-80}:8080"
     environment:
