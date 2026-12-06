@@ -4,7 +4,7 @@
 #
 # The build context is the folder that holds the KleeneStar repositories side by side
 # (KleeneStar, KleeneStar.Core, KleeneStar.Model, KleeneStar.Portal, KleeneStar.Templates,
-# KleeneStar.Automation, KleeneStar.Integration, KleeneStar.Ldap, KleeneStar.Theme,
+# KleeneStar.Automation, KleeneStar.Integration, KleeneStar.Ldap, KleeneStar.Calendar, KleeneStar.Poll, KleeneStar.Theme,
 # KleeneStar.Help, KleeneStar.Seeder) - the host references its siblings by relative path. The demo data plugin
 # KleeneStar.Seeder is referenced outside the Release configuration only, so the default image
 # (BUILD_CONFIGURATION=Release) starts with the base data. docker-compose.yml sets this up; by hand:
@@ -26,7 +26,7 @@ FROM scratch AS nuget
 # the runtime the application runs in; Visual Studio's fast mode starts its debug container from
 # this stage with the build output mounted into /app. The aspnet image, not the plain runtime:
 # WebExpress serves through Kestrel.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
 
 # Listen on all container interfaces so Docker can forward requests to port 8080. The external
@@ -46,7 +46,7 @@ USER app
 # ---------------------------------------------------------------- build
 # the build runs on the platform of the building machine (no emulation) and produces portable IL
 # (UseAppHost=false), which the runtime stage of every target platform runs as it is
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
@@ -63,6 +63,8 @@ COPY KleeneStar.Templates/src/KleeneStar.Templates/KleeneStar.Templates.csproj K
 COPY KleeneStar.Automation/src/KleeneStar.Automation/KleeneStar.Automation.csproj KleeneStar.Automation/src/KleeneStar.Automation/
 COPY KleeneStar.Integration/src/KleeneStar.Integration/KleeneStar.Integration.csproj KleeneStar.Integration/src/KleeneStar.Integration/
 COPY KleeneStar.Ldap/src/KleeneStar.Ldap/KleeneStar.Ldap.csproj KleeneStar.Ldap/src/KleeneStar.Ldap/
+COPY KleeneStar.Calendar/src/KleeneStar.Calendar/KleeneStar.Calendar.csproj KleeneStar.Calendar/src/KleeneStar.Calendar/
+COPY KleeneStar.Poll/src/KleeneStar.Poll/KleeneStar.Poll.csproj KleeneStar.Poll/src/KleeneStar.Poll/
 COPY KleeneStar.Theme/src/KleeneStar.Theme/KleeneStar.Theme.csproj KleeneStar.Theme/src/KleeneStar.Theme/
 COPY KleeneStar.Help/src/KleeneStar.Help/KleeneStar.Help.csproj KleeneStar.Help/src/KleeneStar.Help/
 COPY KleeneStar.Seeder/src/KleeneStar.Seeder/KleeneStar.Seeder.csproj KleeneStar.Seeder/src/KleeneStar.Seeder/
@@ -77,6 +79,8 @@ COPY KleeneStar.Templates/src/KleeneStar.Templates/ KleeneStar.Templates/src/Kle
 COPY KleeneStar.Automation/src/KleeneStar.Automation/ KleeneStar.Automation/src/KleeneStar.Automation/
 COPY KleeneStar.Integration/src/KleeneStar.Integration/ KleeneStar.Integration/src/KleeneStar.Integration/
 COPY KleeneStar.Ldap/src/KleeneStar.Ldap/ KleeneStar.Ldap/src/KleeneStar.Ldap/
+COPY KleeneStar.Calendar/src/KleeneStar.Calendar/ KleeneStar.Calendar/src/KleeneStar.Calendar/
+COPY KleeneStar.Poll/src/KleeneStar.Poll/ KleeneStar.Poll/src/KleeneStar.Poll/
 COPY KleeneStar.Theme/src/KleeneStar.Theme/ KleeneStar.Theme/src/KleeneStar.Theme/
 COPY KleeneStar.Help/src/KleeneStar.Help/ KleeneStar.Help/src/KleeneStar.Help/
 COPY KleeneStar.Seeder/src/KleeneStar.Seeder/ KleeneStar.Seeder/src/KleeneStar.Seeder/

@@ -11,7 +11,7 @@ The build context is the workspace folder that holds the KleeneStar repositories
 Version number of the tag. Default: <Version> of src\KleeneStar\KleeneStar.csproj.
 
 .PARAMETER Suffix
-Tag suffix. Default: alpha. An empty suffix tags a release.
+Tag suffix. Default: alpha when -Version is omitted, none when -Version is given.
 
 .PARAMETER Repository
 Image name in the registry. Default: rschwarzer/kleenestar.
@@ -21,11 +21,11 @@ Folder with WebExpress *.nupkg packages that nuget.org does not carry.
 Default: $env:WEBEXPRESS_FEED, else docker\feed (empty - everything from nuget.org).
 
 .EXAMPLE
-./docker/publish.ps1 -Version 0.0.3
+./docker/publish.ps1 -Version 0.0.4
 #>
 param(
 	[string]$Version = '',
-	[string]$Suffix = 'alpha',
+	[string]$Suffix = '',
 	[string]$Repository = 'rschwarzer/kleenestar',
 	[string]$Feed = $(if ($env:WEBEXPRESS_FEED) { $env:WEBEXPRESS_FEED } else { Join-Path $PSScriptRoot 'feed' })
 )
@@ -43,7 +43,8 @@ $workspace = Split-Path -Parent $repo
 
 if (-not $Version) {
 	$csproj = Get-Content -Raw (Join-Path $repo 'src\KleeneStar\KleeneStar.csproj')
-	$Version = if ($csproj -match '<Version>([^<]+)</Version>') { $Matches[1] } else { '0.0.3' }
+	$Version = if ($csproj -match '<Version>([^<]+)</Version>') { $Matches[1] } else { '0.0.4' }
+	if (-not $PSBoundParameters.ContainsKey('Suffix')) { $Suffix = 'alpha' }
 }
 $tag = if ($Suffix) { "$Version-$Suffix" } else { $Version }
 
@@ -63,7 +64,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $repos = @('KleeneStar', 'KleeneStar.Model', 'KleeneStar.Core', 'KleeneStar.Portal', 'KleeneStar.Templates',
-	'KleeneStar.Automation', 'KleeneStar.Integration', 'KleeneStar.Ldap', 'KleeneStar.Theme', 'KleeneStar.Help', 'KleeneStar.Seeder')
+	'KleeneStar.Automation', 'KleeneStar.Integration', 'KleeneStar.Ldap', 'KleeneStar.Calendar', 'KleeneStar.Poll', 'KleeneStar.Theme', 'KleeneStar.Help', 'KleeneStar.Seeder')
 foreach ($name in $repos) {
 	if (-not (Test-Path (Join-Path $workspace "$name\src"))) {
 		Stop-Publish "The repository $name is missing in $workspace." @(
