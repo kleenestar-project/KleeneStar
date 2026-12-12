@@ -399,7 +399,12 @@ STARTSCRIPT
 	echo "  Workspace:    $workspace"
 	echo "  Start:        \"$start_script\""
 	echo "  Address:      $address"
-	echo "  Sign in:      admin / kleenestar (change the password after the first sign-in)"
+	if [ "$configuration" = "Release" ]; then
+		echo "  Sign in:      admin / the random password printed on the console at the first start"
+	else
+		echo "  Sign in:      admin / kleenestar (also printed on the console at the first start)"
+	fi
+	echo "                change the password after the first sign-in"
 	echo "  Signing key:  $key_file (kept on every run)"
 	echo "  IDE / manual: set WEBEXPRESS_WebExpress__Authentication__SigningKey to the key in that file;"
 	echo "                without it the published key of the shipped settings is used"

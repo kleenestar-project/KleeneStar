@@ -411,7 +411,12 @@ try {
 		Write-Host "  Start:        $startScript"
 	}
 	Write-Host '  Address:      http://localhost/'
-	Write-Host '  Sign in:      admin / kleenestar (change the password after the first sign-in)'
+	if ($Configuration -eq 'Release') {
+		Write-Host '  Sign in:      admin / the random password printed on the console at the first start'
+	} else {
+		Write-Host '  Sign in:      admin / kleenestar (also printed on the console at the first start)'
+	}
+	Write-Host '                change the password after the first sign-in'
 	Write-Host "  Signing key:  $keyFile (kept on every run)"
 	Write-Host '  IDE / manual: set WEBEXPRESS_WebExpress__Authentication__SigningKey to the key in that file;'
 	Write-Host '                without it the published key of the shipped settings is used'

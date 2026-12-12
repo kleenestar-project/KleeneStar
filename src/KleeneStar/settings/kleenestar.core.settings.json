@@ -24,6 +24,20 @@
       // reported in the log at start.
       "Hierarchy": {
         "MaxDepth": 32
+      },
+
+      // The administrator account "admin" of a fresh database. "InitialPassword" is the password
+      // it is created with; empty generates one in a Release build (kleenestar otherwise) and
+      // prints it on the console. "RequirePasswordChange" (true or false; left out: true in a
+      // Release build) makes the account change it at the first sign-in. Both only act when the
+      // database is created. "RecoverAccess": true makes every start restore the account (active,
+      // internal, administrators group) and print a one-time link on the console that sets a
+      // new password; switch it off again once the link was used. Set the password through the
+      // environment (WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword)
+      // rather than here.
+      "Administrator": {
+        "InitialPassword": "",
+        "RecoverAccess": false
       }
     }
   }
