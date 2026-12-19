@@ -6,24 +6,28 @@
 #   - checks the prerequisites and installs Docker Engine with the Compose plugin if missing,
 #   - creates the installation and data directories with the correct owner and permissions,
 #   - copies the default settings out of the image on the first installation,
-#   - generates a signing key of this installation's own for new installations and updates the
-#     public address in .env,
+#   - generates a signing key of this installation's own and the initial password of the
+#     administrator for new installations and updates the public address in .env,
 #   - writes a docker-compose.yml that uses the published image (no local build),
 #   - pulls the image, starts the container and waits until it reports healthy.
 #
 # Usage:   curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash
 #          or: sudo ./install.sh [IMAGE]
 #          or: sudo ./install.sh --image IMAGE
-#          or: curl -fsSL <url> | sudo bash -s -- rschwarzer/kleenestar:0.0.4-alpha
+#          or: curl -fsSL <url> | sudo bash -s -- rschwarzer/kleenestar:0.0.5-alpha
 # The image can be passed as the first argument or with --image/-i; it wins over KLEENESTAR_IMAGE.
 # Options (environment variables, all optional; with sudo pass them after it:
 #          curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 bash):
 #   KLEENESTAR_DIR           installation directory                (default: /opt/kleenestar)
-#   KLEENESTAR_IMAGE         image to run, or pass it as argument  (default: rschwarzer/kleenestar:0.0.4-alpha)
+#   KLEENESTAR_IMAGE         image to run, or pass it as argument  (default: rschwarzer/kleenestar:0.0.5-alpha)
 #   KLEENESTAR_PORT          host port                             (default: 80)
 #   KLEENESTAR_EXTERNAL_URI  public base URI                       (default: http://<hostname>:<port>/)
 #   KLEENESTAR_UID           numeric user id of the container user (default: 1654, the "app" user of .NET images)
 #   KLEENESTAR_SKIP_DOCKER_INSTALL=1   do not try to install Docker
+#
+# Access recovery (nobody can sign in any more): start the container once with
+#   cd /opt/kleenestar && sudo KLEENESTAR_ADMIN_RECOVER=true docker compose up -d
+# take the one-time link from the log, then switch it off again with: sudo docker compose up -d
 set -euo pipefail
 
 # Everything is wrapped in a function so that bash reads the complete script before running it.
@@ -32,7 +36,7 @@ main() {
 
 usage() {
 	echo "Usage: install.sh [IMAGE] | [--image IMAGE] [--help]"
-	echo "  IMAGE, --image, -i   image to run (default: \$KLEENESTAR_IMAGE or rschwarzer/kleenestar:0.0.4-alpha)"
+	echo "  IMAGE, --image, -i   image to run (default: \$KLEENESTAR_IMAGE or rschwarzer/kleenestar:0.0.5-alpha)"
 }
 
 ARG_IMAGE=""
@@ -50,13 +54,21 @@ done
 [ -z "$ARG_IMAGE" ] || KLEENESTAR_IMAGE="$ARG_IMAGE"
 
 KLEENESTAR_DIR="${KLEENESTAR_DIR:-/opt/kleenestar}"
-KLEENESTAR_IMAGE="${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.4-alpha}"
+KLEENESTAR_IMAGE="${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.5-alpha}"
 KLEENESTAR_PORT="${KLEENESTAR_PORT:-80}"
 KLEENESTAR_UID="${KLEENESTAR_UID:-1654}"
 CONTAINER=kleenestar
 MIN_FREE_MB=2048
 
 log()  { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
+
+# a password of 20 letters and digits, without the ones easily mistaken for each other
+generate_password() {
+	local password
+	password="$(LC_ALL=C tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789' < /dev/urandom | head -c 20 || true)"
+	[ "${#password}" -eq 20 ] || die "No random password could be generated."
+	printf '%s' "$password"
+}
 warn() { printf '\033[1;33mWarning:\033[0m %s\n' "$*" >&2; }
 die()  {
 	printf '\033[1;31mError:\033[0m %s\n' "$1" >&2
@@ -169,6 +181,7 @@ chmod 750 "$KLEENESTAR_DIR"/{data,settings,assets,packages}
 # --- .env -------------------------------------------------------------------------------------
 
 ENV_FILE="$KLEENESTAR_DIR/.env"
+DATABASE_FILE="$KLEENESTAR_DIR/data/db/kleenestar.db"
 PUBLIC_HOST="$(hostname)"
 if [ "$KLEENESTAR_PORT" = "80" ]; then
 	EXTERNAL_URI="${KLEENESTAR_EXTERNAL_URI:-http://${PUBLIC_HOST}/}"
@@ -199,6 +212,12 @@ if [ -f "$ENV_FILE" ]; then
 		|| die "$ENV_FILE carries no KLEENESTAR_SIGNING_KEY." \
 			"Add one (openssl rand -base64 32) or delete $ENV_FILE to have a new one generated." \
 			"A new key signs every user out once."
+	# an installation from before the initial password gets one, as long as there is no
+	# database yet that already holds the administrator
+	if [ ! -f "$DATABASE_FILE" ] && ! grep -q '^KLEENESTAR_ADMIN_PASSWORD=' "$ENV_FILE"; then
+		log "Adding an initial administrator password to $ENV_FILE"
+		printf '%s\n' "KLEENESTAR_ADMIN_PASSWORD=$(generate_password)" >> "$ENV_FILE"
+	fi
 else
 	log "Writing $ENV_FILE with a newly generated signing key"
 	if command -v openssl >/dev/null 2>&1; then
@@ -213,6 +232,9 @@ else
 # Signing key of the sign-in tokens of this installation. Keep it secret; changing it signs
 # every user out.
 KLEENESTAR_SIGNING_KEY=$SIGNING_KEY
+# Initial password of the administrator account "admin". Used only when the database is
+# created; it has to be changed at the first sign-in, so changing it here later changes nothing.
+KLEENESTAR_ADMIN_PASSWORD=$(generate_password)
 KLEENESTAR_IMAGE=$KLEENESTAR_IMAGE
 KLEENESTAR_PORT=$KLEENESTAR_PORT
 KLEENESTAR_EXTERNAL_URI=$EXTERNAL_URI
@@ -232,13 +254,17 @@ services:
   kleenestar:
     hostname: ks
     container_name: kleenestar
-    image: ${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.4-alpha}
+    image: ${KLEENESTAR_IMAGE:-rschwarzer/kleenestar:0.0.5-alpha}
     ports:
       - "${KLEENESTAR_PORT:-80}:8080"
     environment:
       WEBEXPRESS_WebExpress__Endpoints__0__Uri: http://0.0.0.0:8080/
       WEBEXPRESS_WebExpress__ExternalUri: ${KLEENESTAR_EXTERNAL_URI:-http://localhost:${KLEENESTAR_PORT:-80}/}
       WEBEXPRESS_WebExpress__Authentication__SigningKey: ${KLEENESTAR_SIGNING_KEY:?set KLEENESTAR_SIGNING_KEY in .env}
+      # the administrator of a fresh database; empty generates a password and prints it to the log
+      WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword: ${KLEENESTAR_ADMIN_PASSWORD:-}
+      # access recovery: true prints a one-time reset link of the administrator to the log
+      WEBEXPRESS_Plugins__kleenestar.core__Administrator__RecoverAccess: ${KLEENESTAR_ADMIN_RECOVER:-false}
     volumes:
       - ./data:/app/data
       - ./settings:/app/settings
@@ -252,6 +278,10 @@ chown root:root "$COMPOSE_FILE"
 chmod 644 "$COMPOSE_FILE"
 
 # --- start ------------------------------------------------------------------------------------
+
+# whether this start creates the database, and with it the administrator account
+DATABASE_EXISTED=0
+[ -f "$DATABASE_FILE" ] && DATABASE_EXISTED=1
 
 cd "$KLEENESTAR_DIR"
 log "Starting KleeneStar"
@@ -278,12 +308,24 @@ if [ "$STATUS" != "healthy" ]; then
 	warn "The reason is in the log: sudo docker compose -f $COMPOSE_FILE logs --tail 100"
 fi
 
+ADMIN_PASSWORD="$(sed -n 's/^KLEENESTAR_ADMIN_PASSWORD=//p' "$ENV_FILE" | tail -n 1)"
+if [ "$DATABASE_EXISTED" = "1" ]; then
+	SIGN_IN="admin / the password you set (the database existed before this run)"
+elif [ -n "$ADMIN_PASSWORD" ]; then
+	SIGN_IN="admin / $ADMIN_PASSWORD   (from $ENV_FILE; it has to be changed at the first sign-in)"
+else
+	SIGN_IN="admin / the password in the log: sudo docker compose -f $COMPOSE_FILE logs | grep -A 4 \"administrator account was created\""
+fi
+
 cat <<EOF
 
 KleeneStar is installed in $KLEENESTAR_DIR.
 
   Web interface:  ${EXTERNAL_URI}
-  Sign in:        admin / kleenestar (change the password after the first sign-in)
+  Sign in:        $SIGN_IN
+  Locked out:     cd $KLEENESTAR_DIR && sudo KLEENESTAR_ADMIN_RECOVER=true docker compose up -d
+                  open the link in: sudo docker compose logs | grep -A 6 "administrator account was recovered"
+                  then switch it off again: sudo docker compose up -d
   Logs:           sudo docker compose -f $COMPOSE_FILE logs -f
   Update:         run this installer again, or: cd $KLEENESTAR_DIR && sudo docker compose pull && sudo docker compose up -d
   Stop:           cd $KLEENESTAR_DIR && sudo docker compose down

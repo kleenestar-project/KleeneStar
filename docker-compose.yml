@@ -19,7 +19,7 @@
 services:
   kleenestar:
     hostname: ks
-    image: "rschwarzer/kleenestar:0.0.4-alpha"
+    image: "rschwarzer/kleenestar:0.0.5-alpha"
     build:
       # the workspace folder holding the KleeneStar repositories side by side
       context: ..
@@ -36,6 +36,12 @@ services:
       # Public base address for redirects and generated absolute URLs; it is intentionally
       # independent from the container listener at http://0.0.0.0:8080/.
       WEBEXPRESS_WebExpress__ExternalUri: ${KLEENESTAR_EXTERNAL_URI:-http://localhost:8080/}
+      # The initial password of the administrator "admin", used only when the database is
+      # created. Empty generates one and prints it to the log ("docker compose logs kleenestar").
+      WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword: ${KLEENESTAR_ADMIN_PASSWORD:-}
+      # Access recovery for an installation nobody can sign in to: "KLEENESTAR_ADMIN_RECOVER=true
+      # docker compose up -d" prints a one-time reset link of the administrator to the log.
+      WEBEXPRESS_Plugins__kleenestar.core__Administrator__RecoverAccess: ${KLEENESTAR_ADMIN_RECOVER:-false}
     volumes:
       - kleenestar-data:/app/data
       - kleenestar-assets:/app/assets

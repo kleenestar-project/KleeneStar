@@ -60,6 +60,20 @@ an installation that keeps them past a demonstration gives them passwords of the
 owner on the profile's security page, or through a one-time link an administrator creates in the
 identity settings.
 
+`Plugins:kleenestar.core:Administrator` describes the administrator account `admin` a fresh
+database is created with:
+
+|Key                    |Default                              |Meaning
+|-----------------------|-------------------------------------|------------------------------------------
+|`InitialPassword`      |empty                                |The password the account is created with. Empty: a random password in a `Release` build, `kleenestar` otherwise, printed on the console (a configured one is not printed). Read only when the database is created; longer than 256 characters fails the start.
+|`RequirePasswordChange`|left out: `true` in a `Release` build|The account has to set a password of its own at the first sign-in; every page leads it to the profile's security page until it did.
+|`RecoverAccess`        |`false`                              |Every start makes `admin` an active, internal member of the administrators group again (or creates it anew) and prints a one-time link on the console that sets a new password (24 hours). Switch it off once the link was used.
+
+Pass the password as an environment variable
+(`WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword`) rather than writing it
+into a settings file. The console output never reaches the log file; in a container it is the
+container log (`docker compose logs`).
+
 ## Mail
 
 `WebExpress:Email` is WebExpress's outgoing mail, shared by every application of the host and

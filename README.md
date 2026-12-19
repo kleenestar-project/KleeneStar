@@ -61,7 +61,7 @@ KleeneStar/
 └── start.sh | start.ps1 + start.cmd
 ```
 
-Start **KleeneStar** with `KleeneStar/start.sh` (Linux, macOS, Git Bash) or `KleeneStar\start.cmd` (Windows, also by double-click). It then answers on [http://localhost/](http://localhost/); sign in as `admin` with the password `kleenestar` and change it. The shipped settings listen on port 80, which needs root on Linux; `start.sh` moves a non-root start to port 8080.
+Start **KleeneStar** with `KleeneStar/start.sh` (Linux, macOS, Git Bash) or `KleeneStar\start.cmd` (Windows, also by double-click). It then answers on [http://localhost/](http://localhost/); sign in as `admin` with the password `kleenestar` and change it. The password of the administrator is printed on the console when the database is created. A `Release` build gives the administrator a random password instead of `kleenestar` and requires it to be changed at the first sign-in; `Plugins:kleenestar.core:Administrator:InitialPassword` sets the initial password instead, and `RecoverAccess` prints a one-time reset link when nobody can sign in any more (see `src/KleeneStar/settings/readme.md`). The shipped settings listen on port 80, which needs root on Linux; `start.sh` moves a non-root start to port 8080.
 
 The signing key of the sign-in tokens in the shipped `settings/webexpress.settings.json` is published with the source. The script therefore generates a key per installation into `kleenestar.env` (readable by the current user only), and the start script hands it to the server as `WEBEXPRESS_WebExpress__Authentication__SigningKey`, which wins over the settings files. The file lies outside every repository, so it never blocks an update or lands in a commit. Starting from an IDE or with a plain `dotnet run`, set that environment variable to the key yourself; otherwise the published key is used.
 
@@ -106,6 +106,8 @@ Docker's container name is `ks`; the `hosts` entry makes that name resolvable fr
 |Variable (`.env`)         |Description
 |--------------------------|---------------------------------------------------
 |`KLEENESTAR_SIGNING_KEY`  | Required. Signing key of the sign-in tokens, at least 256 random bits in Base64 (`openssl rand -base64 32`).
+|`KLEENESTAR_ADMIN_PASSWORD` | Initial password of `admin`, used only when the database is created and changed at the first sign-in. Empty: generated and printed to the log.
+|`KLEENESTAR_ADMIN_RECOVER` | `true` for one start (`KLEENESTAR_ADMIN_RECOVER=true docker compose up -d`) prints a one-time reset link of `admin` to the log; see [docker/README.md](docker/README.md#locked-out).
 |`KLEENESTAR_PORT`         | Port on the host, default `8080`.
 |`KLEENESTAR_EXTERNAL_URI` | Public base URI for redirects and generated absolute URLs; set this to the reverse proxy or public DNS address.
 

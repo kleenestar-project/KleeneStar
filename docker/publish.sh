@@ -5,7 +5,7 @@
 # (set up by ../install.sh); the Dockerfile is KleeneStar/Dockerfile inside it.
 #
 # Usage:   ./docker/publish.sh [version] [suffix] [repository]
-# Example: ./docker/publish.sh 0.0.4 alpha rschwarzer/kleenestar
+# Example: ./docker/publish.sh 0.0.5 alpha rschwarzer/kleenestar
 # Defaults: version from <Version> of src/KleeneStar/KleeneStar.csproj, repository
 #           "rschwarzer/kleenestar". The suffix defaults to "alpha" when the version is omitted
 #           and to none when a version is given (an explicit '' also means none).
@@ -25,7 +25,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKSPACE="$(dirname "$REPO")"
 
 DEFAULT_VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$REPO/src/KleeneStar/KleeneStar.csproj" | head -n 1)"
-VERSION="${1:-${DEFAULT_VERSION:-0.0.4}}"
+VERSION="${1:-${DEFAULT_VERSION:-0.0.5}}"
 if [ -z "${1:-}" ]; then DEFAULT_SUFFIX=alpha; else DEFAULT_SUFFIX=''; fi
 SUFFIX="${2-$DEFAULT_SUFFIX}"
 REPOSITORY="${3:-rschwarzer/kleenestar}"
