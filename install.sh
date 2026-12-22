@@ -38,6 +38,7 @@ main() {
 		KleeneStar.Templates
 		KleeneStar.Automation
 		KleeneStar.Integration
+		KleeneStar.Mail
 		KleeneStar.Ldap
 		KleeneStar.Calendar
 		KleeneStar.Poll

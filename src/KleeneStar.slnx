@@ -45,6 +45,12 @@
   <Project Path="../../KleeneStar.Ldap/src/KleeneStar.Ldap/KleeneStar.Ldap.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
+  <Project Path="../../KleeneStar.Mail/src/KleeneStar.Mail.Test/KleeneStar.Mail.Test.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="../../KleeneStar.Mail/src/KleeneStar.Mail/KleeneStar.Mail.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
   <Project Path="../../KleeneStar.Model/src/KleeneStar.Model.Sqlite/KleeneStar.Model.Sqlite.csproj" />
   <Project Path="../../KleeneStar.Model/src/Kleenestar.Model.Test/Kleenestar.Model.Test.csproj" />
   <Project Path="../../KleeneStar.Model/src/KleeneStar.Model/KleeneStar.Model.csproj" />
