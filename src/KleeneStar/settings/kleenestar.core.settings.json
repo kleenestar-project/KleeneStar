@@ -38,6 +38,20 @@
       "Administrator": {
         "InitialPassword": "",
         "RecoverAccess": false
+      },
+
+      // What the imports of the workspaces may read. "Directory" (below the data directory)
+      // holds one subdirectory per workspace key for import files. "Connections" offers
+      // databases by name to the workspaces listed ("*" for all; none without the list); the
+      // account of a connection should only read what those workspaces may see.
+      //   "Connections": {
+      //     "crm": { "Provider": "SqlServer", "ConnectionString": "...", "Workspaces": "SALES" }
+      //   }
+      "Import": {
+        "Directory": "import",
+        "AllowLocalAddresses": false,
+        "MaxSizeMegabytes": 32,
+        "MaxRows": 10000
       }
     }
   }
