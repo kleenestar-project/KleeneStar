@@ -86,7 +86,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Update="settings\*.json;data\db\readme.md;data\icons\*.svg">
+		<None Update="settings\*.json;data\db\readme.md;data\icons\*.svg;data\icons\priority\*.svg">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
