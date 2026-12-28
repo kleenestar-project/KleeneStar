@@ -70,6 +70,7 @@ function Invoke-KleeneStarInstall {
 		'KleeneStar.Automation',
 		'KleeneStar.Integration',
 		'KleeneStar.Mail',
+		'KleeneStar.Mcp',
 		'KleeneStar.Ldap',
 		'KleeneStar.Calendar',
 		'KleeneStar.Poll',

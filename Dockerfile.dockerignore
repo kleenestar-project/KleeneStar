@@ -2,7 +2,7 @@
 # which is not itself a repository, so the rules live beside the Dockerfile (BuildKit reads
 # <Dockerfile>.dockerignore) rather than at the root of the context.
 
-# everything but the thirteen repositories the image is built from
+# everything but the repositories the image is built from
 *
 !KleeneStar/
 !KleeneStar.Core/
@@ -12,6 +12,7 @@
 !KleeneStar.Automation/
 !KleeneStar.Integration/
 !KleeneStar.Mail/
+!KleeneStar.Mcp/
 !KleeneStar.Ldap/
 !KleeneStar.Calendar/
 !KleeneStar.Poll/

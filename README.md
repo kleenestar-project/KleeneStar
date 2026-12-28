@@ -53,6 +53,7 @@ KleeneStar/
 ├── KleeneStar.Templates/
 ├── KleeneStar.Automation/
 ├── KleeneStar.Integration/
+├── KleeneStar.Mcp/
 ├── KleeneStar.Ldap/
 ├── KleeneStar.Theme/
 ├── KleeneStar.Help/

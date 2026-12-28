@@ -10,6 +10,8 @@ file (`WEBEXPRESS_WebExpress__Culture`, `WEBEXPRESS_Plugins__kleenestar.core__Da
   authentication and the `packages`, `assets` and `data` directories.
 - `kleenestar.core.settings.json` — the KleeneStar core plugin, under `Plugins:kleenestar.core`:
   the database provider, the provider assembly and the connection string.
+- `kleenestar.mcp.settings.json` — the MCP server for AI clients, under `Plugins:kleenestar.mcp`:
+  whether it answers, whether its tools may change content (off as shipped), and its limits.
 
 `WebExpress:Endpoints:*:Uri` is the address Kestrel listens on. `WebExpress:ExternalUri` is the
 public base address used for redirects and generated absolute URLs. Set the latter separately when
