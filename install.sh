@@ -45,10 +45,11 @@ main() {
 		KleeneStar.Poll
 		KleeneStar.Theme
 		KleeneStar.Help
+		KleeneStar.Import.Atlas
 		KleeneStar.Seeder
 	)
 	local WEBEXPRESS_REPOS=(WebExpress.WebCore WebExpress.WebIndex WebExpress.WebUI WebExpress.WebApp)
-	local DOTNET_MAJOR=10
+	local DOTNET_MAJOR=11
 	local MIN_FREE_MB=3072
 
 	local workspace="${KLEENESTAR_DIR:-}"

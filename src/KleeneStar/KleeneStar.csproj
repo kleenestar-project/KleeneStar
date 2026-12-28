@@ -61,6 +61,7 @@
 	  <ProjectReference Include="..\..\..\KleeneStar.Mail\src\KleeneStar.Mail\KleeneStar.Mail.csproj" />
 	  <ProjectReference Include="..\..\..\KleeneStar.Mcp\src\KleeneStar.Mcp\KleeneStar.Mcp.csproj" />
 	  <ProjectReference Include="..\..\..\KleeneStar.Help\src\KleeneStar.Help\KleeneStar.Help.csproj" />
+	  <ProjectReference Include="..\..\..\KleeneStar.Import.Atlas\src\KleeneStar.Import.Atlas\KleeneStar.Import.Atlas.csproj" />
 	  <ProjectReference Include="..\..\..\KleeneStar.Calendar\src\KleeneStar.Calendar\KleeneStar.Calendar.csproj" />
 	  <ProjectReference Include="..\..\..\KleeneStar.Poll\src\KleeneStar.Poll\KleeneStar.Poll.csproj" />
 	</ItemGroup>

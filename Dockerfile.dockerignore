@@ -18,6 +18,7 @@
 !KleeneStar.Poll/
 !KleeneStar.Theme/
 !KleeneStar.Help/
+!KleeneStar.Import.Atlas/
 !KleeneStar.Seeder/
 
 # build output, tooling and version control

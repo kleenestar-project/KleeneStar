@@ -76,10 +76,11 @@ function Invoke-KleeneStarInstall {
 		'KleeneStar.Poll',
 		'KleeneStar.Theme',
 		'KleeneStar.Help',
+		'KleeneStar.Import.Atlas',
 		'KleeneStar.Seeder'
 	)
 	$webExpressRepos = @('WebExpress.WebCore', 'WebExpress.WebIndex', 'WebExpress.WebUI', 'WebExpress.WebApp')
-	$dotnetMajor = 10
+	$dotnetMajor = 11
 	$minFreeMb = 3072
 
 	$onWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
