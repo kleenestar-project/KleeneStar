@@ -85,7 +85,7 @@ In addition to functional features, the platform must meet a set of non-function
 - **Performance:** Short response times for typical user actions, efficient indexing, and incremental updates of the search index.
 - **Availability:** Support for rolling updates, optional active/passive redundancy, and defined recovery strategies after outages.
 - **Maintainability:** Clear plugin interfaces, semantic versioning, automated unit and integration tests, and a structured deprecation strategy.
-- **Internationalization/accessibility:** Multilingual support and compliance with common accessibility guidelines.
+- **Internationalization/accessibility:** Multilingual support and compliance with WCAG 2.1, level AA (see `KleeneStar.Core/docs/kleenestar.accessibility.md`).
 
 ## Risks and Assumptions
 
