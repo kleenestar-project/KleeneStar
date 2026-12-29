@@ -32,12 +32,22 @@
       // Release build) makes the account change it at the first sign-in. Both only act when the
       // database is created. "RecoverAccess": true makes every start restore the account (active,
       // internal, administrators group) and print a one-time link on the console that sets a
-      // new password; switch it off again once the link was used. Set the password through the
+      // new password and removes the second factor of the account; switch it off again once the
+      // link was used. Set the password through the
       // environment (WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword)
       // rather than here.
       "Administrator": {
         "InitialPassword": "",
         "RecoverAccess": false
+      },
+
+      // The second factor of the accounts. "SecretKey" (Base64, at least 256 bits) encrypts the
+      // secrets of the authenticator apps; empty takes WebExpress:Authentication:SigningKey.
+      // Before the signing key is replaced, enter the former one here (better: through
+      // WEBEXPRESS_Plugins__kleenestar.core__SecondFactor__SecretKey), or no code of an
+      // authenticator app is accepted any more.
+      "SecondFactor": {
+        "SecretKey": ""
       },
 
       // What the imports of the workspaces may read. "Directory" (below the data directory)

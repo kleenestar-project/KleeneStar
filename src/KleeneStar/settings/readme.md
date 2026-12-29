@@ -69,14 +69,21 @@ database is created with:
 
 |Key                    |Default                              |Meaning
 |-----------------------|-------------------------------------|------------------------------------------
-|`InitialPassword`      |empty                                |The password the account is created with. Empty: a random password in a `Release` build, `kleenestar` otherwise, printed on the console (a configured one is not printed). Read only when the database is created; longer than 256 characters fails the start.
-|`RequirePasswordChange`|left out: `true` in a `Release` build|The account has to set a password of its own at the first sign-in; every page leads it to the profile's security page until it did.
-|`RecoverAccess`        |`false`                              |Every start makes `admin` an active, internal member of the administrators group again (or creates it anew) and prints a one-time link on the console that sets a new password (24 hours). Switch it off once the link was used.
+|`InitialPassword`      |empty                                |The password the account is created with. Empty: a random password in a `Release` build, `kleenestar` otherwise, printed on the console by the first start only (a configured one is not printed). Read only when the database is created; longer than 256 characters fails the start.
+|`RequirePasswordChange`|left out: `true` in a `Release` build|The account has to set a password of its own at the first sign-in; every page leads it to the profile's security page until it did. Until then it creates no access token, and the change ends its other sessions.
+|`RecoverAccess`        |`false`                              |Every start makes `admin` an active, internal member of the administrators group again (or creates it anew) and prints a one-time link on the console that sets a new password and removes the second factor of the account (24 hours). Switch it off once the link was used.
 
 Pass the password as an environment variable
 (`WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword`) rather than writing it
 into a settings file. The console output never reaches the log file; in a container it is the
 container log (`docker compose logs`).
+
+`Plugins:kleenestar.core:SecondFactor:SecretKey` is the key the secrets of the authenticator apps
+are encrypted with (Base64, at least 256 bits). Left out, the signing key
+(`WebExpress:Authentication:SigningKey`) serves. **Before the signing key is replaced, enter the
+former one here**: without it no code of an authenticator app is accepted any more, and the
+accounts sign in with a recovery code or after an administrator's reset only. Pass it as an
+environment variable (`WEBEXPRESS_Plugins__kleenestar.core__SecondFactor__SecretKey`).
 
 ## Mail
 

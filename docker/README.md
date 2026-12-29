@@ -55,7 +55,7 @@ Afterwards the web interface is available at `http://<hostname>/`; sign in as `a
 
 ### Locked out
 
-When nobody can sign in any more (password forgotten, account disabled, moved to LDAP or removed from the administrators group), start the container once with the access recovery switched on:
+When nobody can sign in any more (password forgotten, phone with the second factor lost, account disabled, moved to LDAP or removed from the administrators group), start the container once with the access recovery switched on:
 
 ```
 cd /opt/kleenestar
@@ -63,7 +63,7 @@ sudo KLEENESTAR_ADMIN_RECOVER=true docker compose up -d
 sudo docker compose logs | grep -A 6 "administrator account was recovered"
 ```
 
-The start makes `admin` an active, internal administrator again (or creates it anew when it was deleted) and prints a one-time link that sets a new password, valid for 24 hours. The current password keeps working until the link is used. Then switch the recovery off again with `sudo docker compose up -d`; every start with it issues a new link and spends the previous one.
+The start makes `admin` an active, internal administrator again (or creates it anew when it was deleted) and prints a one-time link that sets a new password and removes the second factor of the account, valid for 24 hours. The current password and the second factor stay in force until the link is used. Then switch the recovery off again with `sudo docker compose up -d`; every start with it issues a new link and spends the previous one.
 
 Each installer run updates `KLEENESTAR_IMAGE`, `KLEENESTAR_PORT` and `KLEENESTAR_EXTERNAL_URI` in `.env` from the supplied options or their defaults; the signing key and other settings are preserved. For a custom port, hostname or reverse proxy URL, supply the same options on every run. The public URI must match the address used in the browser so that form submissions, redirects and live requests stay on the same origin.
 
