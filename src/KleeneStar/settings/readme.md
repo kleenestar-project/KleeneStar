@@ -59,6 +59,29 @@ One sign-in serves the core and the portal: `ApplicationGroups` names both appli
 `kleenestar`, so each accepts the tokens issued for the other. A deployment that removes the
 group leaves the portal anonymous for a core sign-in.
 
+## Security headers
+
+Every answer - page, API, file, redirect or error - carries the security headers of WebExpress
+without any setting: a content security policy that runs scripts of the own origin only,
+`X-Frame-Options` and `frame-ancestors` against being embedded in other sites,
+`X-Content-Type-Options: nosniff`, a referrer, an opener and a permissions policy. Over https
+`Strict-Transport-Security` joins them.
+
+Where a reverse proxy terminates TLS, KleeneStar itself is reached over plain http and has to know
+which proxy to believe. `WebExpress:Security:TrustedProxies` lists it by address or range; its
+`X-Forwarded-Proto: https` then announces HSTS, and its `X-Forwarded-For` names the visitor for the
+sign-in throttle:
+
+```json
+"Security": {
+  "TrustedProxies": [ "172.16.0.0/12" ]
+}
+```
+
+The same block loosens or replaces single headers (`ContentSecurityPolicy`,
+`ContentSecurityPolicyReportOnly`, `HstsMaxAge`, `Headers`); a policy with `'unsafe-inline'` for scripts gives up
+the protection against injected scripts, and nothing KleeneStar ships needs it.
+
 ## Accounts and passwords
 
 The sign-in checks the password of an internal account against its stored hash. The seeded demo

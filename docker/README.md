@@ -71,6 +71,8 @@ Each installer run updates `KLEENESTAR_IMAGE`, `KLEENESTAR_PORT` and `KLEENESTAR
 sudo KLEENESTAR_PORT=8090 KLEENESTAR_EXTERNAL_URI=https://kleenestar.example.com/ ./install.sh
 ```
 
+Behind a reverse proxy that terminates TLS, name the proxy as the container sees it in `docker-compose.yml` (`WEBEXPRESS_WebExpress__Security__TrustedProxies__0: 172.16.0.0/12`, an address or a range) and let it send `X-Forwarded-Proto` and `X-Forwarded-For`. Only then does KleeneStar announce `Strict-Transport-Security` and count failed sign-ins per visitor instead of per proxy.
+
 The installer applies a changed environment with `docker compose up -d`; a container restart alone does not apply changed environment variables.
 
 ## Uninstall
