@@ -71,6 +71,7 @@ function Invoke-KleeneStarInstall {
 		'KleeneStar.Integration',
 		'KleeneStar.Mail',
 		'KleeneStar.Mcp',
+		'KleeneStar.Scim',
 		'KleeneStar.Ldap',
 		'KleeneStar.Calendar',
 		'KleeneStar.Poll',

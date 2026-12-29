@@ -68,6 +68,12 @@
   <Project Path="../../KleeneStar.Model/src/KleeneStar.Model/KleeneStar.Model.csproj" />
   <Project Path="../../KleeneStar.Portal/src/KleeneStar.Portal.Test/KleeneStar.Portal.Test.csproj" />
   <Project Path="../../KleeneStar.Portal/src/KleeneStar.Portal/KleeneStar.Portal.csproj" />
+  <Project Path="../../KleeneStar.Scim/src/KleeneStar.Scim.Test/KleeneStar.Scim.Test.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="../../KleeneStar.Scim/src/KleeneStar.Scim/KleeneStar.Scim.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
   <Project Path="../../KleeneStar.Seeder/src/KleeneStar.Seeder.Test/KleeneStar.Seeder.Test.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>

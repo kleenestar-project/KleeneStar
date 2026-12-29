@@ -1,0 +1,29 @@
+{
+  // The settings of the SCIM server (KleeneStar.Scim), through which identity providers create,
+  // change and disable accounts and maintain groups. A change needs a restart.
+  "Plugins": {
+    "kleenestar.scim": {
+
+      // The most accounts or groups of one answer (1 to 1000); a provider reads the rest page by
+      // page.
+      "MaxResults": 200,
+
+      // One connection per identity provider, under the key of its sign-in source, for example
+      // that of an entry of Plugins:kleenestar.core:Authentication:OpenIdConnect. Without a
+      // connection the address answers 404.
+      //
+      // "entra": {
+      //
+      //   // At least 32 random characters, different for each connection. Better not here but in
+      //   // the environment: WEBEXPRESS_Plugins__kleenestar.scim__Connections__entra__AccessToken
+      //   "AccessToken": "",
+      //
+      //   // true: the externalId of an account is the subject its sign-in names. Right for
+      //   // providers that send the same id on both ways (Okta, Keycloak); wrong for Microsoft
+      //   // Entra ID, whose sign-ins carry another one.
+      //   "SubjectFromExternalId": false
+      // }
+      "Connections": {}
+    }
+  }
+}

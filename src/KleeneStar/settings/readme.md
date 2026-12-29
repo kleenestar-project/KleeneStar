@@ -12,6 +12,9 @@ file (`WEBEXPRESS_WebExpress__Culture`, `WEBEXPRESS_Plugins__kleenestar.core__Da
   the database provider, the provider assembly and the connection string.
 - `kleenestar.mcp.settings.json` — the MCP server for AI clients, under `Plugins:kleenestar.mcp`:
   whether it answers, whether its tools may change content (off as shipped), and its limits.
+- `kleenestar.scim.settings.json` — the SCIM server for identity providers, under
+  `Plugins:kleenestar.scim`: the connections (none as shipped, which leaves it off) and the most
+  entries of one answer. The access token of a connection belongs into an environment variable.
 - `kleenestar.import.atlas.settings.json` — the import from Jira and Confluence, under
   `Plugins:kleenestar.import.atlas`: the connections and backups to read, and the limits.
 

@@ -4,7 +4,7 @@
 #
 # The build context is the folder that holds the KleeneStar repositories side by side
 # (KleeneStar, KleeneStar.Core, KleeneStar.Model, KleeneStar.Portal, KleeneStar.Templates,
-# KleeneStar.Automation, KleeneStar.Integration, KleeneStar.Mail, KleeneStar.Mcp, KleeneStar.Ldap, KleeneStar.Calendar, KleeneStar.Poll, KleeneStar.Theme,
+# KleeneStar.Automation, KleeneStar.Integration, KleeneStar.Mail, KleeneStar.Mcp, KleeneStar.Scim, KleeneStar.Ldap, KleeneStar.Calendar, KleeneStar.Poll, KleeneStar.Theme,
 # KleeneStar.Help, KleeneStar.Import.Atlas, KleeneStar.Seeder) - the host references its siblings by relative path. The demo data plugin
 # KleeneStar.Seeder is referenced outside the Release configuration only, so the default image
 # (BUILD_CONFIGURATION=Release) starts with the base data. docker-compose.yml sets this up; by hand:
@@ -64,6 +64,7 @@ COPY KleeneStar.Automation/src/KleeneStar.Automation/KleeneStar.Automation.cspro
 COPY KleeneStar.Integration/src/KleeneStar.Integration/KleeneStar.Integration.csproj KleeneStar.Integration/src/KleeneStar.Integration/
 COPY KleeneStar.Mail/src/KleeneStar.Mail/KleeneStar.Mail.csproj KleeneStar.Mail/src/KleeneStar.Mail/
 COPY KleeneStar.Mcp/src/KleeneStar.Mcp/KleeneStar.Mcp.csproj KleeneStar.Mcp/src/KleeneStar.Mcp/
+COPY KleeneStar.Scim/src/KleeneStar.Scim/KleeneStar.Scim.csproj KleeneStar.Scim/src/KleeneStar.Scim/
 COPY KleeneStar.Ldap/src/KleeneStar.Ldap/KleeneStar.Ldap.csproj KleeneStar.Ldap/src/KleeneStar.Ldap/
 COPY KleeneStar.Calendar/src/KleeneStar.Calendar/KleeneStar.Calendar.csproj KleeneStar.Calendar/src/KleeneStar.Calendar/
 COPY KleeneStar.Poll/src/KleeneStar.Poll/KleeneStar.Poll.csproj KleeneStar.Poll/src/KleeneStar.Poll/
@@ -83,6 +84,7 @@ COPY KleeneStar.Automation/src/KleeneStar.Automation/ KleeneStar.Automation/src/
 COPY KleeneStar.Integration/src/KleeneStar.Integration/ KleeneStar.Integration/src/KleeneStar.Integration/
 COPY KleeneStar.Mail/src/KleeneStar.Mail/ KleeneStar.Mail/src/KleeneStar.Mail/
 COPY KleeneStar.Mcp/src/KleeneStar.Mcp/ KleeneStar.Mcp/src/KleeneStar.Mcp/
+COPY KleeneStar.Scim/src/KleeneStar.Scim/ KleeneStar.Scim/src/KleeneStar.Scim/
 COPY KleeneStar.Ldap/src/KleeneStar.Ldap/ KleeneStar.Ldap/src/KleeneStar.Ldap/
 COPY KleeneStar.Calendar/src/KleeneStar.Calendar/ KleeneStar.Calendar/src/KleeneStar.Calendar/
 COPY KleeneStar.Poll/src/KleeneStar.Poll/ KleeneStar.Poll/src/KleeneStar.Poll/

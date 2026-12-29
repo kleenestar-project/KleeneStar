@@ -54,6 +54,7 @@ KleeneStar/
 ├── KleeneStar.Automation/
 ├── KleeneStar.Integration/
 ├── KleeneStar.Mcp/
+├── KleeneStar.Scim/
 ├── KleeneStar.Ldap/
 ├── KleeneStar.Theme/
 ├── KleeneStar.Help/
