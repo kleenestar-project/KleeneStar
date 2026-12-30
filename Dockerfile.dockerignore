@@ -34,6 +34,7 @@
 
 # tests and documentation are not part of the image
 **/*.Test/
+**/*.LoadTest/
 **/docs/
 
 # runtime state of a local checkout: never bake a developer's database, tokens or index in

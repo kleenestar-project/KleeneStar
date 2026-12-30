@@ -88,6 +88,9 @@
   <Project Path="../../KleeneStar.Theme/src/KleeneStar.Theme/KleeneStar.Theme.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
+  <Project Path="KleeneStar.LoadTest/KleeneStar.LoadTest.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
   <Project Path="KleeneStar.Test/KleeneStar.Test.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
