@@ -18,7 +18,11 @@ namespace KleeneStar.Test.Fixture
     /// </summary>
     public sealed class HostFixture : IAsyncLifetime
     {
-        private const string Password = "host-test-password";
+        /// <summary>
+        /// The password of the administrator of the host.
+        /// </summary>
+        public const string Password = "host-test-password";
+
         private static readonly TimeSpan _startTimeout = TimeSpan.FromMinutes(3);
 
         private readonly string _directory = Path.Combine(Path.GetTempPath(), $"kleenestar-host-{Guid.NewGuid():N}");
@@ -142,10 +146,62 @@ namespace KleeneStar.Test.Fixture
                 throw new InvalidOperationException($"The host did not start:{Environment.NewLine}{string.Join(Environment.NewLine, _log)}");
             }
 
-            using var signIn = await Administrator.PostAsJsonAsync("/kleenestar/api/1/session", new { username = "admin", password = Password });
-            signIn.EnsureSuccessStatusCode();
-
+            await SignInAsync(Administrator);
             await ConfirmSettingsAsync();
+        }
+
+        /// <summary>
+        /// Signs a client in as the administrator, in a session of its own.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <returns>A task that completes when the client is signed in.</returns>
+        public static async Task SignInAsync(HttpClient client)
+        {
+            using var signIn = await client.PostAsJsonAsync("/kleenestar/api/1/session", new { username = "admin", password = Password });
+            signIn.EnsureSuccessStatusCode();
+        }
+
+        /// <summary>
+        /// Sends a request the way the scripts of the interface do, so that an address that wants a
+        /// confirmation first answers with the question instead of a page.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="method">The verb.</param>
+        /// <param name="path">The address.</param>
+        /// <param name="body">The body, or null.</param>
+        /// <returns>The status and the answer, which is null when it is no JSON.</returns>
+        public static async Task<(HttpStatusCode Status, JsonElement? Answer)> AskAsync(HttpClient client, HttpMethod method, string path, object body = null)
+        {
+            using var request = new HttpRequestMessage(method, path);
+
+            request.Headers.Add("Accept", "application/json");
+            request.Headers.Add("X-WebExpress-Elevation", "1");
+            request.Headers.Add("X-WebExpress-Auth", "1");
+            request.Content = body is null ? null : JsonContent.Create(body);
+
+            using var response = await client.SendAsync(request);
+
+            return (response.StatusCode, response.Content.Headers.ContentType?.MediaType == "application/json"
+                ? await response.Content.ReadFromJsonAsync<JsonElement>()
+                : null);
+        }
+
+        /// <summary>
+        /// Answers the question for a confirmation.
+        /// </summary>
+        /// <param name="client">The client that was asked.</param>
+        /// <param name="question">The answer that carried the question.</param>
+        /// <param name="method">The method to confirm with.</param>
+        /// <param name="proof">What the method asks for.</param>
+        /// <returns>The status of the confirmation.</returns>
+        public static async Task<HttpStatusCode> ElevateAsync(HttpClient client, JsonElement question, string method, object proof)
+        {
+            var elevation = question.GetProperty("elevation");
+            var application = Uri.EscapeDataString(elevation.GetProperty("application").GetString());
+            var challenge = elevation.GetProperty("challenge").GetString();
+            var (status, _) = await AskAsync(client, HttpMethod.Post, $"/api/auth/elevate?application={application}", new { challenge, method, proof });
+
+            return status;
         }
 
         /// <summary>
@@ -155,28 +211,13 @@ namespace KleeneStar.Test.Fixture
         /// <returns>A task that completes when the settings pages open.</returns>
         private async Task ConfirmSettingsAsync()
         {
-            using var ask = new HttpRequestMessage(HttpMethod.Get, "/kleenestar/settings/tenants");
-            ask.Headers.Add("Accept", "application/json");
-            ask.Headers.Add("X-WebExpress-Elevation", "1");
+            var (_, question) = await AskAsync(Administrator, HttpMethod.Get, "/kleenestar/settings/tenants");
+            var status = await ElevateAsync(Administrator, question.Value, "password", new { password = Password });
 
-            using var asked = await Administrator.SendAsync(ask);
-            using var challenge = await asked.Content.ReadFromJsonAsync<JsonDocument>();
-            var elevation = challenge.RootElement.GetProperty("elevation");
-            var application = Uri.EscapeDataString(elevation.GetProperty("application").GetString());
-
-            using var confirm = new HttpRequestMessage(HttpMethod.Post, $"/api/auth/elevate?application={application}")
+            if (status != HttpStatusCode.OK)
             {
-                Content = JsonContent.Create(new
-                {
-                    challenge = elevation.GetProperty("challenge").GetString(),
-                    method = "password",
-                    proof = new { password = Password }
-                })
-            };
-            confirm.Headers.Add("X-WebExpress-Auth", "1");
-
-            using var confirmed = await Administrator.SendAsync(confirm);
-            confirmed.EnsureSuccessStatusCode();
+                throw new InvalidOperationException($"The password was not accepted as a confirmation: {status}");
+            }
         }
 
         /// <summary>
