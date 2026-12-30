@@ -69,6 +69,33 @@ namespace KleeneStar.Test
         }
 
         /// <summary>
+        /// Tests that objects created at once in one workspace are all stored, each under a key of
+        /// its own.
+        /// </summary>
+        [Fact]
+        public async Task ObjectsCreatedAtOnceAreAllStored()
+        {
+            // arrange
+            const string corporateDecision = "1734C182-8ADE-430D-81A4-D1DB8B9C2B64";
+
+            // act
+            var answers = await Task.WhenAll(Enumerable.Range(0, Readers).Select(x => HostFixture.AskAsync
+            (
+                host.Administrator,
+                HttpMethod.Post,
+                "/kleenestar/api/1/objects",
+                new { ClassId = corporateDecision, Summary = $"Created at once {x}" }
+            )));
+
+            // validation
+            Assert.All(answers, x => Assert.Equal(HttpStatusCode.OK, x.Status));
+
+            var keys = answers.Select(x => x.Answer.Value.GetProperty("data").GetProperty("key").GetString()).ToList();
+            Assert.Equal(Readers, keys.Distinct().Count());
+            Assert.All(keys, x => Assert.StartsWith("ACME-", x));
+        }
+
+        /// <summary>
         /// Reads a page.
         /// </summary>
         /// <param name="address">The address.</param>

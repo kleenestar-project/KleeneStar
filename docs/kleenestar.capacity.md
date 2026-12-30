@@ -88,15 +88,16 @@ SQLite admits one writer at a time; every other write waits for it. Two things w
 - **During normal work the lock is no bottleneck.** With 50,000 objects it was taken in 0.2 to 2.9 % of the attempts of a probe, for 111 ms at the longest. With 100 users on 10,000 objects it was 9.9 % and 365 ms.
 - **No write gave up on the locked database**, in no step and in no burst. A write waits instead of failing.
 - **Comments and edits:** all of the 25 simultaneous writes were stored, with 95 % of them done after 1.2 to 2.7 seconds.
-- **Creating objects: a known defect.** When 25 users created an issue in the same workspace at the same moment, 38 to 80 % of the requests were refused with `400`. The next key of a workspace is computed from the existing ones without a lock (`ObjectManager.NextObjectKey`), so several requests are given the same one, and the unique index admits only the first. Nothing is stored twice or damaged; the user has to submit again. During the normal work of the simulated users this did not happen once.
+- **Creating objects:** when 25 users create an issue in the same workspace at the same moment, every object is stored under a key of its own. In 100 simultaneous creations with 2 and 100 with 4 processors (10,000 objects) none was refused; 95 % of them were done after 5.0 and 3.5 seconds.
 
 ## Where the Time Goes
 
-- **Loading all objects of a workspace.** The board of a workspace reads all of its issues, up to 7,800 in the generated data, and is the slowest page: 3 to 4 seconds with 25 users. The computation of the next key reads them all for every new object.
+- **Loading all objects of a workspace.** The board of a workspace reads all of its issues, up to 7,800 in the generated data, and is the slowest page: 3 to 4 seconds with 25 users.
 - **Header menus.** Every page loads nine lists for the header, 40 to 50 ms each.
 - **Garbage collection.** The host uses the collector for workstations. With the one for servers, 95 % of the pages of 35 users on 50,000 objects were complete after 2.6 instead of 5.6 seconds, for 0.1 to 0.2 GB more memory.
 - **Not the write lock of SQLite.** It was hardly ever taken (see above), and exchanging the garbage collector alone, with the same database and the same queries, halved the time. SQLite works inside the process of the host, so the processor time of its queries is part of the figures; how large that part is was not measured. A database server is needed for several instances; that it would make a page faster is not to be expected without the changes named here.
 - **Fixed on the way.** Looking up an object by its key read every object of the installation, dozens of times per page. The exact key is now asked for first, which the index answers. A page of an issue took one user 1,843 ms before and 637 ms after; with 25 users on 4 processors the median page took 4.4 seconds before and less than 1 second after.
+- **Fixed afterwards.** The next key of a workspace was computed from the existing ones without a lock, so 38 to 80 % of 25 simultaneous creations were given a key twice and refused with `400`. A key is now reserved in the database before it is used (`ModelHub.ReserveObjectKey`).
 
 ## Method
 
