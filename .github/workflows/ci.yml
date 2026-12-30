@@ -1,0 +1,63 @@
+# Compiles the whole solution and runs every test project. The check "Build and test" is the one the
+# rulesets in .github/rulesets require before a pull request can be merged: renaming the job means
+# changing them too.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  # after a change in one of the other repositories
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      # the pull request as it would be merged, or the pushed commit
+      - name: Check out KleeneStar
+        uses: actions/checkout@v7
+        with:
+          path: KleeneStar
+          persist-credentials: false
+
+      # the name of a branch is chosen by whoever opens the pull request: it is handed over as a
+      # variable, never written into the script
+      - name: Check out the other repositories beside it
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: KleeneStar/.github/scripts/checkout.sh "$BRANCH"
+
+      - name: Set up the .NET 11 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Provide the WebExpress packages
+        run: KleeneStar/.github/scripts/webexpress.sh
+
+      - name: Compile the solution
+        run: dotnet build KleeneStar/src/KleeneStar.slnx --configuration Debug
+
+      - name: Run all tests
+        run: KleeneStar/.github/scripts/test.sh Debug "$GITHUB_WORKSPACE/results"
+
+      - name: Keep the test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: results
+          if-no-files-found: ignore
+          retention-days: 14
