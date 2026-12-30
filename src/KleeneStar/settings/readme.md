@@ -150,6 +150,17 @@ with the source's key as its sign-in, and its first sign-in claims it by verifie
 Keep the client secret out of the repository, for instance in
 `WEBEXPRESS_Plugins__kleenestar.core__Authentication__OpenIdConnect__0__ClientSecret`.
 
+`Authentication:RequireIdentityProvider` (`false` as shipped) makes the identity providers the only
+way to sign in. While it is `true`, no password is accepted, neither one kept here nor one of a
+directory, and sessions that began with one end. The account `admin` keeps its password as the
+emergency access; `Administrator:RecoverAccess` restores it. Before switching it on, sign in through
+the identity provider once, and move existing accounts to it: set the provider as their sign-in in
+the table of accounts, and the first sign-in claims them by verified e-mail address. An account that
+stays internal is not matched by name or address; its owner would get a second account.
+
+An account of an identity provider has no password to confirm the settings with. Administrators who
+sign in there open the setting pages only with `WebExpress:Security:ElevateSettings` set to `false`.
+
 LDAP directories and Active Directory come with the `KleeneStar.Ldap` plugin and are configured
 under its own id, `Plugins:kleenestar.ldap:Directories`, one entry per directory:
 

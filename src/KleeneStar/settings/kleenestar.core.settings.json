@@ -50,6 +50,14 @@
         "SecretKey": ""
       },
 
+      // The sign-in. "RequireIdentityProvider": true leaves it to the identity providers under
+      // "OpenIdConnect" (see the readme): no password is accepted any more, neither one kept here
+      // nor one of a directory, except the one of the account "admin", which stays the emergency
+      // access. Sessions that began with a password end; personal access tokens keep working.
+      "Authentication": {
+        "RequireIdentityProvider": false
+      },
+
       // What the imports of the workspaces may read. "Directory" (below the data directory)
       // holds one subdirectory per workspace key for import files. "Connections" offers
       // databases by name to the workspaces listed ("*" for all; none without the list); the
