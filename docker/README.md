@@ -18,10 +18,12 @@ This directory contains the helper files for the KleeneStar container. The `Dock
 Install it directly with curl (as root):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/master/docker/install.sh | sudo bash -s -- rschwarzer/kleenestar:alpha
+curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash -s -- rschwarzer/kleenestar:alpha
 ```
 
-With options: `curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 bash`. Alternatively copy the script to the server and run it as root:
+The image is named explicitly because `alpha` is the only tag on Docker Hub today; the default of the script (`0.0.6-alpha`) is not published yet.
+
+With options: `curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 KLEENESTAR_IMAGE=rschwarzer/kleenestar:alpha bash`. Alternatively copy the script to the server and run it as root:
 
 ```sh
 chmod +x install.sh
@@ -41,13 +43,13 @@ Optional environment variables:
 |Variable                         |Default                               |Description
 |---------------------------------|--------------------------------------|-----------------------------------------
 |`KLEENESTAR_DIR`                 |`/opt/kleenestar`                     |Installation directory (absolute path)
-|`KLEENESTAR_IMAGE`               |`rschwarzer/kleenestar:0.0.6-alpha`   |Image to run
+|`KLEENESTAR_IMAGE`               |`rschwarzer/kleenestar:0.0.6-alpha`   |Image to run (the default is not published yet, see above)
 |`KLEENESTAR_PORT`                |`80`                                  |Host port, mapped to container port `8080`
 |`KLEENESTAR_EXTERNAL_URI`        |`http://<hostname>:<port>/`           |Public base URI (without `:80` for port 80)
 |`KLEENESTAR_UID`                 |`1654`                                |Numeric user id of the container user
 |`KLEENESTAR_SKIP_DOCKER_INSTALL` |                                      |`1` does not try to install Docker
 
-The installation directory defaults to `/opt/kleenestar` regardless of the working directory. Its owner is `root` with mode `755`. The `docker-compose.yml` and `.env` files belong to `root` with modes `644` and `600`, respectively. Container paths remain under `/app`: `data` holds the database, the token store and the search index. For an existing installation elsewhere, pass its directory through `KLEENESTAR_DIR`; the installer does not move existing data.
+The installation directory defaults to `/opt/kleenestar` regardless of the working directory. Its owner is `root` with mode `755`. The `docker-compose.yml` and `.env` files belong to `root` with modes `644` and `600`, respectively. Container paths remain under `/app`: `data` holds the database, the token store and the uploaded files. For an existing installation elsewhere, pass its directory through `KLEENESTAR_DIR`; the installer does not move existing data.
 
 The signing key of the sign-in tokens is generated per installation and kept in `.env`; the key in the shipped `settings/webexpress.settings.json` is published with the source and is overridden by the environment. Listener, public URI and signing key come from the environment set in `docker-compose.yml` and win over the settings files. Existing settings files are preserved on every run and stay writable for the application (the LDAP plugin saves its connections there).
 
@@ -77,7 +79,7 @@ The installer applies a changed environment with `docker compose up -d`; a conta
 
 ## Uninstall
 
-The uninstaller stops and removes the Compose deployment, its network and local service images using `docker compose down --rmi all`. After successful removal, it deletes `docker-compose.yml` and `.env` (and with it the signing key) from the installation directory. It preserves database, token store, search index, settings, assets and packages. Docker remains installed.
+The uninstaller stops and removes the Compose deployment, its network and local service images using `docker compose down --rmi all`. After successful removal, it deletes `docker-compose.yml` and `.env` (and with it the signing key) from the installation directory. It preserves database, token store, uploaded files, settings, assets and packages. Docker remains installed.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/deinstall.sh | sudo bash

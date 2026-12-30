@@ -4,11 +4,22 @@
 
 **KleeneStar** (/ˈkleɪni stɑːr/) is the central runtime and integration layer of the **KleeneStar** system. It hosts the core web server and binds all relevant modules into a unified, extensible platform, serving as the main entry point for development, deployment, and collaboration.
 
-Whether you're building a local knowledge base, an issue tracker, or a distributed collaboration platform, **KleeneStar** provides the foundation for scalable, privacy, conscious applications, with full control over infrastructure and semantics.
+Whether you're building a local knowledge base, an issue tracker, or a collaboration platform, **KleeneStar** provides the foundation for privacy-conscious applications, with full control over infrastructure and semantics.
+
+The [architecture concept](docs/kleenestar.architecture.md) describes how the system is built and what is planned, the [capacity report](docs/kleenestar.capacity.md) which machine serves how many users.
 
 # Quick Install
 
 The install script sets **KleeneStar** up in one go: it checks the prerequisites, clones (or updates) every repository side by side into one workspace folder, restores the NuGet packages (the **WebExpress** framework included) and compiles the whole solution, test projects included. When a prerequisite is missing it stops, names it and prints the command that installs it.
+
+> The development branch may ask for a version of **WebExpress** that is not on nuget.org yet (today `2.0.4-alpha`); the script then stops at the restore. Pack the framework from its sources once (on Windows in Git Bash) and run the script again:
+>
+> ```
+> cd KleeneStar
+> KleeneStar/.github/scripts/webexpress.sh
+> ```
+>
+> An image built from the sources takes the packages from there with `WEBEXPRESS_FEED=../.webexpress/feed`.
 
 Prerequisites, all checked by the script:
 
@@ -53,9 +64,12 @@ KleeneStar/
 ├── KleeneStar.Templates/
 ├── KleeneStar.Automation/
 ├── KleeneStar.Integration/
+├── KleeneStar.Mail/
 ├── KleeneStar.Mcp/
 ├── KleeneStar.Scim/
 ├── KleeneStar.Ldap/
+├── KleeneStar.Calendar/
+├── KleeneStar.Poll/
 ├── KleeneStar.Theme/
 ├── KleeneStar.Help/
 ├── KleeneStar.Import.Atlas/
@@ -85,7 +99,7 @@ With `irm ... | iex` options are passed as environment variables, for example `$
 On a Linux server (amd64 or arm64), the container installer checks the prerequisites, installs Docker if needed, generates a signing key of the installation's own, pulls the published image and starts it under `/opt/kleenestar`:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash -s -- rschwarzer/kleenestar:alpha
 ```
 
 Options, uninstall and publishing a multi-architecture image (`docker/publish.sh`, `docker/publish.ps1`) are described in [docker/README.md](docker/README.md).
@@ -114,7 +128,7 @@ Docker's container name is `ks`; the `hosts` entry makes that name resolvable fr
 |`KLEENESTAR_PORT`         | Port on the host, default `8080`.
 |`KLEENESTAR_EXTERNAL_URI` | Public base URI for redirects and generated absolute URLs; set this to the reverse proxy or public DNS address.
 
-- The database, the token store and the search index live in the volume `kleenestar-data`; `docker compose down -v` removes them and the next start seeds afresh.
+- The database, the token store and the uploaded files live in the volume `kleenestar-data`; `docker compose down -v` removes them and the next start seeds afresh.
 - Any setting can be overridden with an environment variable prefixed `WEBEXPRESS_` (for example `WEBEXPRESS_Plugins__kleenestar.core__Database__ConnectionString`); see `src/KleeneStar/settings/readme.md`.
 - The container reports its health: `GET http://ks:8080/health` answers `200` while the installation can serve (initialized, database reachable with the current schema, sign-in configured) and `503` otherwise, the reason going to the server log. `docker compose ps` shows the state; a Kubernetes deployment uses the same endpoint for its startup and readiness probes and `/health/live` for liveness. See [the health concept](https://github.com/kleenestar-project/KleeneStar.Core/blob/main/docs/kleenestar.health.md).
 - Without Compose: `docker build -f KleeneStar/Dockerfile -t kleenestar .` from the workspace folder; `--build-context nuget=<folder>` adds packages nuget.org does not carry yet.
@@ -152,6 +166,10 @@ We welcome contributions in many areas:
 - UI design and frontend components (JS/TS)
 - Documentation and onboarding flows
 - Semantic modeling and naming conventions
+
+Every pull request to this repository is compiled together with the other repositories and runs all tests ([CI workflow](.github/workflows/ci.yml)); the check *Build and test* shows the result at every commit. To run the same tests locally, build the solution and call `.github/scripts/test.sh Debug` (on Windows in Git Bash).
+
+That a red check prevents merging is a setting of the repository, not of the workflow: import the files in [.github/rulesets](.github/rulesets) once under *Settings → Rules → Rulesets → New ruleset → Import a ruleset*.
 
 Feel free to fork the repository, open issues, or submit pull requests. For larger contributions, please reach out via kleenestar.project@gmail.com.
 

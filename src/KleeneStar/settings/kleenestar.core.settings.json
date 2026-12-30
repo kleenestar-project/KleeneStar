@@ -8,8 +8,8 @@
     "kleenestar.core": {
 
       // The database the core keeps its data in. "Assembly" names the provider-specific
-      // model assembly (KleeneStar.Model.Sqlite or KleeneStar.Model.SqlServer), whose
-      // static Create(connectionString) builds the context; "Provider" is the ADO.NET
+      // model assembly whose static Create(connectionString) builds the context;
+      // KleeneStar.Model.Sqlite is the only one there is; "Provider" is the ADO.NET
       // provider the diagnostics page opens a connection with. A value left out keeps the
       // sqlite default shown here; a relative data source is taken from the working directory.
       "Database": {
@@ -55,7 +55,7 @@
       // databases by name to the workspaces listed ("*" for all; none without the list); the
       // account of a connection should only read what those workspaces may see.
       //   "Connections": {
-      //     "crm": { "Provider": "SqlServer", "ConnectionString": "...", "Workspaces": "SALES" }
+      //     "crm": { "Provider": "Sqlite", "ConnectionString": "Data Source=...", "Workspaces": "SALES" }
       //   }
       "Import": {
         "Directory": "import",
