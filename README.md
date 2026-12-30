@@ -99,7 +99,7 @@ With `irm ... | iex` options are passed as environment variables, for example `$
 On a Linux server (amd64 or arm64), the container installer checks the prerequisites, installs Docker if needed, generates a signing key of the installation's own, pulls the published image and starts it under `/opt/kleenestar`:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash -s -- rschwarzer/kleenestar:alpha
+curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash
 ```
 
 Options, uninstall and publishing a multi-architecture image (`docker/publish.sh`, `docker/publish.ps1`) are described in [docker/README.md](docker/README.md).
