@@ -31,7 +31,7 @@ Plugins are assemblies that the host loads at start. They build on the core: the
 
 Plugins depend on the core. Two of them build on another plugin (integration and mail use the automations). A plugin can be added or left out without a change to the core; the core never refers to one.
 
-Two further plugins are optional and no part of the host. They live in repositories of their own and are installed as a package into the `packages` folder of the server: `KleeneStar.Import.Atlas` (import from Jira and Confluence, repository [KleeneStar.Atlas](https://github.com/ReneSchwarzer/KleeneStar.Atlas)) and `KleeneStar.Diagram` (diagrams drawn with draw.io, repository [KleeneStar.Diagram](https://github.com/ReneSchwarzer/KleeneStar.Diagram)).
+Two further plugins are optional and no part of the host. They live in repositories of their own and are installed as a package into the `packages` folder of the server: `KleeneStar.Atlas` (import from Jira and Confluence, repository [KleeneStar.Atlas](https://github.com/ReneSchwarzer/KleeneStar.Atlas)) and `KleeneStar.Diagram` (diagrams drawn with draw.io, repository [KleeneStar.Diagram](https://github.com/ReneSchwarzer/KleeneStar.Diagram)).
 
 ## Architecture Diagrams
 
