@@ -65,6 +65,12 @@
       // seven days. Signing out, ending a session and locking an account take effect at once
       // regardless - KleeneStar checks every request against the token store.
       "AccessTokenLifetime": "01:00:00",
+
+      // The longest lifetime of a personal access token. A hundred years (36500 days) or more
+      // stands for no limit: a token created without an expiry date never expires. With a
+      // shorter value such a token ends after it, and a later date is refused. Left out, the
+      // framework allows 90 days.
+      "MaximumPersonalAccessTokenLifetime": "36500.00:00:00",
       "TokenStorePath": "./data/tokens",
       "ApplicationId": "kleenestar.core.kleenestarapplication",
 

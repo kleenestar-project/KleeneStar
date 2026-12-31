@@ -53,6 +53,12 @@ the whole sign-in at seven days. Signing out, ending a session on the profile an
 account take effect on the next request regardless of the lifetime: KleeneStar checks every
 request against the token store and the account's state.
 
+Personal access tokens created without an expiry date never expire, because
+`MaximumPersonalAccessTokenLifetime` is set to a hundred years (`36500.00:00:00`), which stands for
+no limit. A shorter value, such as `365.00:00:00`, caps every new token; the dialog then names the
+limit. Without the entry - in settings copied from an earlier version, for instance - the framework
+allows 90 days. Tokens that exist keep the lifetime they were signed with.
+
 One sign-in serves the core and the portal: `ApplicationGroups` names both applications in the group
 `kleenestar`, so each accepts the tokens issued for the other. A deployment that removes the
 group leaves the portal anonymous for a core sign-in.
