@@ -23,10 +23,10 @@ namespace KleeneStar.LoadTest
         /// </summary>
         /// <param name="id">The id.</param>
         /// <param name="key">The key.</param>
-        /// <param name="field">The id of its workflow field, or null.</param>
+        /// <param name="fieldId">The id of its workflow field, or null.</param>
         /// <param name="workflow">The id of its workflow, or null.</param>
         /// <param name="status">The name of its state, or null.</param>
-        public sealed class Issue(string id, string key, string field, string workflow, string status)
+        public sealed class Issue(string id, string key, string fieldId, string workflow, string status)
         {
             /// <summary>
             /// Gets the id.
@@ -41,7 +41,7 @@ namespace KleeneStar.LoadTest
             /// <summary>
             /// Gets the id of the workflow field.
             /// </summary>
-            public string Field => field;
+            public string Field => fieldId;
 
             /// <summary>
             /// Gets the id of the workflow.
