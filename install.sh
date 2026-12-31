@@ -46,7 +46,6 @@ main() {
 		KleeneStar.Poll
 		KleeneStar.Theme
 		KleeneStar.Help
-		KleeneStar.Import.Atlas
 		KleeneStar.Seeder
 	)
 	local WEBEXPRESS_REPOS=(WebExpress.WebCore WebExpress.WebIndex WebExpress.WebUI WebExpress.WebApp)

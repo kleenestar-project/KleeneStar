@@ -16,7 +16,7 @@ It is a requirements document: it says what the platform is meant to achieve. Ho
 |Plugins                           |Implemented: plugins are loaded from the installation; a package format exists
 |Accounts from outside             |Implemented: LDAP and Active Directory, OpenID Connect, SCIM 2.0. SAML is planned
 |Audit                             |Implemented: hash-chained audit log and history of every object
-|Export and import                 |Implemented: workspaces as archives, imports from CSV, JSON, databases, Jira and Confluence
+|Export and import                 |Implemented: workspaces as archives, imports from CSV, JSON and databases; from Jira and Confluence with an optional plugin
 |Large data volumes, many users    |Limited by one process and one SQLite file; measured in the [capacity report](kleenestar.capacity.md). Further databases and several instances are planned
 |Rolling updates, redundancy       |Planned. An update interrupts the service for the time of a start
 |Recovery after outages            |Implemented: scheduled backups and a documented way back

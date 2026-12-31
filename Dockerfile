@@ -5,7 +5,7 @@
 # The build context is the folder that holds the KleeneStar repositories side by side
 # (KleeneStar, KleeneStar.Core, KleeneStar.Model, KleeneStar.Portal, KleeneStar.Templates,
 # KleeneStar.Automation, KleeneStar.Integration, KleeneStar.Mail, KleeneStar.Mcp, KleeneStar.Scim, KleeneStar.Ldap, KleeneStar.Calendar, KleeneStar.Poll, KleeneStar.Theme,
-# KleeneStar.Help, KleeneStar.Import.Atlas, KleeneStar.Seeder) - the host references its siblings by relative path. The demo data plugin
+# KleeneStar.Help, KleeneStar.Seeder) - the host references its siblings by relative path. The demo data plugin
 # KleeneStar.Seeder is referenced outside the Release configuration only, so the default image
 # (BUILD_CONFIGURATION=Release) starts with the base data. docker-compose.yml sets this up; by hand:
 #
@@ -70,7 +70,6 @@ COPY KleeneStar.Calendar/src/KleeneStar.Calendar/KleeneStar.Calendar.csproj Klee
 COPY KleeneStar.Poll/src/KleeneStar.Poll/KleeneStar.Poll.csproj KleeneStar.Poll/src/KleeneStar.Poll/
 COPY KleeneStar.Theme/src/KleeneStar.Theme/KleeneStar.Theme.csproj KleeneStar.Theme/src/KleeneStar.Theme/
 COPY KleeneStar.Help/src/KleeneStar.Help/KleeneStar.Help.csproj KleeneStar.Help/src/KleeneStar.Help/
-COPY KleeneStar.Import.Atlas/src/KleeneStar.Import.Atlas/KleeneStar.Import.Atlas.csproj KleeneStar.Import.Atlas/src/KleeneStar.Import.Atlas/
 COPY KleeneStar.Seeder/src/KleeneStar.Seeder/KleeneStar.Seeder.csproj KleeneStar.Seeder/src/KleeneStar.Seeder/
 RUN dotnet restore KleeneStar/src/KleeneStar/KleeneStar.csproj --configfile nuget.config
 
@@ -90,7 +89,6 @@ COPY KleeneStar.Calendar/src/KleeneStar.Calendar/ KleeneStar.Calendar/src/Kleene
 COPY KleeneStar.Poll/src/KleeneStar.Poll/ KleeneStar.Poll/src/KleeneStar.Poll/
 COPY KleeneStar.Theme/src/KleeneStar.Theme/ KleeneStar.Theme/src/KleeneStar.Theme/
 COPY KleeneStar.Help/src/KleeneStar.Help/ KleeneStar.Help/src/KleeneStar.Help/
-COPY KleeneStar.Import.Atlas/src/KleeneStar.Import.Atlas/ KleeneStar.Import.Atlas/src/KleeneStar.Import.Atlas/
 COPY KleeneStar.Seeder/src/KleeneStar.Seeder/ KleeneStar.Seeder/src/KleeneStar.Seeder/
 
 # the Release post-build packaging runs a Windows executable and skips itself in a container

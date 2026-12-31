@@ -15,8 +15,6 @@ file (`WEBEXPRESS_WebExpress__Culture`, `WEBEXPRESS_Plugins__kleenestar.core__Da
 - `kleenestar.scim.settings.json` — the SCIM server for identity providers, under
   `Plugins:kleenestar.scim`: the connections (none as shipped, which leaves it off) and the most
   entries of one answer. The access token of a connection belongs into an environment variable.
-- `kleenestar.import.atlas.settings.json` — the import from Jira and Confluence, under
-  `Plugins:kleenestar.import.atlas`: the connections and backups to read, and the limits.
 
 `WebExpress:Endpoints:*:Uri` is the address Kestrel listens on. `WebExpress:ExternalUri` is the
 public base address used for redirects and generated absolute URLs. Set the latter separately when

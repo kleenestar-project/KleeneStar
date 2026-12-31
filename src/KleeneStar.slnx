@@ -33,12 +33,6 @@
   <Project Path="../../KleeneStar.Help/src/KleeneStar.Help/KleeneStar.Help.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
-  <Project Path="../../KleeneStar.Import.Atlas/src/KleeneStar.Import.Atlas.Test/KleeneStar.Import.Atlas.Test.csproj">
-    <BuildType Solution="DebugLocal|*" Project="Debug" />
-  </Project>
-  <Project Path="../../KleeneStar.Import.Atlas/src/KleeneStar.Import.Atlas/KleeneStar.Import.Atlas.csproj">
-    <BuildType Solution="DebugLocal|*" Project="Debug" />
-  </Project>
   <Project Path="../../KleeneStar.Integration/src/KleeneStar.Integration.Test/KleeneStar.Integration.Test.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>

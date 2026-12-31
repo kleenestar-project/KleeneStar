@@ -77,7 +77,6 @@ function Invoke-KleeneStarInstall {
 		'KleeneStar.Poll',
 		'KleeneStar.Theme',
 		'KleeneStar.Help',
-		'KleeneStar.Import.Atlas',
 		'KleeneStar.Seeder'
 	)
 	$webExpressRepos = @('WebExpress.WebCore', 'WebExpress.WebIndex', 'WebExpress.WebUI', 'WebExpress.WebApp')

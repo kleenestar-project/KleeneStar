@@ -72,7 +72,6 @@ KleeneStar/
 ├── KleeneStar.Poll/
 ├── KleeneStar.Theme/
 ├── KleeneStar.Help/
-├── KleeneStar.Import.Atlas/
 ├── KleeneStar.Seeder/
 ├── kleenestar.env           (signing key of this installation)
 └── start.sh | start.ps1 + start.cmd

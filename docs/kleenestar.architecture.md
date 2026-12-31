@@ -25,12 +25,13 @@ Plugins are assemblies that the host loads at start. They build on the core: the
 |`KleeneStar.Mcp`          |Access for AI clients over the Model Context Protocol
 |`KleeneStar.Scim`         |Provisioning of accounts and groups by an identity provider (SCIM 2.0)
 |`KleeneStar.Ldap`         |Sign-in and account synchronization with LDAP and Active Directory
-|`KleeneStar.Import.Atlas` |Import from Jira and Confluence
 |`KleeneStar.Templates`    |Workspace templates
 |`KleeneStar.Theme`        |Seasonal colour schemes
 |`KleeneStar.Help`         |The help workspace
 
 Plugins depend on the core. Two of them build on another plugin (integration and mail use the automations). A plugin can be added or left out without a change to the core; the core never refers to one.
+
+Two further plugins are optional and no part of the host. They live in repositories of their own and are installed as a package into the `packages` folder of the server: `KleeneStar.Import.Atlas` (import from Jira and Confluence, repository [KleeneStar.Atlas](https://github.com/ReneSchwarzer/KleeneStar.Atlas)) and `KleeneStar.Diagram` (diagrams drawn with draw.io, repository [KleeneStar.Diagram](https://github.com/ReneSchwarzer/KleeneStar.Diagram)).
 
 ## Architecture Diagrams
 
@@ -193,7 +194,7 @@ Example: `POST /kleenestar/api/1/objects` creates an object. The client sends th
 
 |Direction |Means
 |----------|-----------------------------------------------------------------------------------------------
-|In        |REST API, webhooks, mail (becomes an object or a comment), scheduled imports (CSV, JSON, database), import from Jira and Confluence, SCIM, MCP
+|In        |REST API, webhooks, mail (becomes an object or a comment), scheduled imports (CSV, JSON, database), SCIM, MCP; import from Jira and Confluence as an optional plugin
 |Out       |Webhooks, mail, exports (CSV, JSON, PDF, iCalendar), export of whole workspaces
 
 Example: a build server reports a failed build to an incoming webhook. An automation creates an issue from it and assigns it to the team of the workspace.
