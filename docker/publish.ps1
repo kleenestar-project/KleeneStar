@@ -8,7 +8,7 @@ The build context is the workspace folder that holds the KleeneStar repositories
 (set up by ..\install.ps1); the Dockerfile is KleeneStar\Dockerfile inside it.
 
 .PARAMETER Version
-Version of the tag. Default: alpha, the tag install.sh runs.
+Version of the tag. Default: latest, the tag install.sh runs.
 
 .PARAMETER Suffix
 Tag suffix, appended to the version with a hyphen. Default: none.
@@ -21,10 +21,10 @@ Folder with WebExpress *.nupkg packages that nuget.org does not carry.
 Default: $env:WEBEXPRESS_FEED, else docker\feed (empty - everything from nuget.org).
 
 .EXAMPLE
-./docker/publish.ps1 -Version 0.0.6
+./docker/publish.ps1 -Version 0.0.7 -Suffix beta
 #>
 param(
-	[string]$Version = 'alpha',
+	[string]$Version = 'latest',
 	[string]$Suffix = '',
 	[string]$Repository = 'rschwarzer/kleenestar',
 	[string]$Feed = $(if ($env:WEBEXPRESS_FEED) { $env:WEBEXPRESS_FEED } else { Join-Path $PSScriptRoot 'feed' })

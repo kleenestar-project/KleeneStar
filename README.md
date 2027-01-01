@@ -12,7 +12,7 @@ The [architecture concept](docs/kleenestar.architecture.md) describes how the sy
 
 The install script sets **KleeneStar** up in one go: it checks the prerequisites, clones (or updates) every repository side by side into one workspace folder, restores the NuGet packages (the **WebExpress** framework included) and compiles the whole solution, test projects included. When a prerequisite is missing it stops, names it and prints the command that installs it.
 
-> The development branch may ask for a version of **WebExpress** that is not on nuget.org yet (today `2.0.4-alpha`); the script then stops at the restore. Pack the framework from its sources once (on Windows in Git Bash) and run the script again:
+> The development branch may ask for a version of **WebExpress** that is not on nuget.org yet (today `2.0.5-beta`); the script then stops at the restore. Pack the framework from its sources once (on Windows in Git Bash) and run the script again:
 >
 > ```
 > cd KleeneStar

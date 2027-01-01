@@ -5,8 +5,8 @@
 # (set up by ../install.sh); the Dockerfile is KleeneStar/Dockerfile inside it.
 #
 # Usage:   ./docker/publish.sh [version] [suffix] [repository]
-# Example: ./docker/publish.sh 0.0.6 alpha rschwarzer/kleenestar
-# Defaults: version "alpha", the tag install.sh runs; no suffix; repository
+# Example: ./docker/publish.sh 0.0.7 beta rschwarzer/kleenestar
+# Defaults: version "latest", the tag install.sh runs; no suffix; repository
 #           "rschwarzer/kleenestar".
 # Environment: WEBEXPRESS_FEED  folder with WebExpress *.nupkg packages that nuget.org does not
 #                               carry (default: docker/feed, empty - everything from nuget.org)
@@ -23,7 +23,7 @@ die() {
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKSPACE="$(dirname "$REPO")"
 
-VERSION="${1:-alpha}"
+VERSION="${1:-latest}"
 SUFFIX="${2:-}"
 REPOSITORY="${3:-rschwarzer/kleenestar}"
 FEED="${WEBEXPRESS_FEED:-$REPO/docker/feed}"
