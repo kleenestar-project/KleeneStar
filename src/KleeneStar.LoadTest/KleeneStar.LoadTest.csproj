@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Configurations>Debug;Release;DebugLocal</Configurations>
+  </PropertyGroup>
+
+  <!-- writes the database the host is measured with -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\KleeneStar.Model\src\KleeneStar.Model.Sqlite\KleeneStar.Model.Sqlite.csproj" />
+    <ProjectReference Include="..\..\..\KleeneStar.Seeder\src\KleeneStar.Seeder\KleeneStar.Seeder.csproj" />
+  </ItemGroup>
+
+  <!-- the host runs as a process of its own, so its build is needed but none of its types -->
+  <ItemGroup>
+    <ProjectReference Include="..\KleeneStar\KleeneStar.csproj" ReferenceOutputAssembly="false" OutputItemType="HostAssembly" />
+  </ItemGroup>
+
+  <!-- tells the load test where the host of the same configuration was built to -->
+  <Target Name="WriteHostPath" AfterTargets="ResolveProjectReferences">
+    <MakeDir Directories="$(OutDir)" />
+    <WriteLinesToFile File="$(OutDir)host.path" Lines="@(HostAssembly->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+</Project>

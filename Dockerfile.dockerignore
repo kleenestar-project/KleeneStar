@@ -2,7 +2,7 @@
 # which is not itself a repository, so the rules live beside the Dockerfile (BuildKit reads
 # <Dockerfile>.dockerignore) rather than at the root of the context.
 
-# everything but the thirteen repositories the image is built from
+# everything but the repositories the image is built from
 *
 !KleeneStar/
 !KleeneStar.Core/
@@ -11,6 +11,9 @@
 !KleeneStar.Templates/
 !KleeneStar.Automation/
 !KleeneStar.Integration/
+!KleeneStar.Mail/
+!KleeneStar.Mcp/
+!KleeneStar.Scim/
 !KleeneStar.Ldap/
 !KleeneStar.Calendar/
 !KleeneStar.Poll/
@@ -30,6 +33,7 @@
 
 # tests and documentation are not part of the image
 **/*.Test/
+**/*.LoadTest/
 **/docs/
 
 # runtime state of a local checkout: never bake a developer's database, tokens or index in

@@ -18,10 +18,12 @@ This directory contains the helper files for the KleeneStar container. The `Dock
 Install it directly with curl (as root):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/master/docker/install.sh | sudo bash -s -- rschwarzer/kleenestar:alpha
+curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash
 ```
 
-With options: `curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 bash`. Alternatively copy the script to the server and run it as root:
+The script runs the image `rschwarzer/kleenestar:alpha`, the only tag on Docker Hub during the alpha phase.
+
+With options: `curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 KLEENESTAR_IMAGE=rschwarzer/kleenestar:alpha bash`. Alternatively copy the script to the server and run it as root:
 
 ```sh
 chmod +x install.sh
@@ -41,13 +43,13 @@ Optional environment variables:
 |Variable                         |Default                               |Description
 |---------------------------------|--------------------------------------|-----------------------------------------
 |`KLEENESTAR_DIR`                 |`/opt/kleenestar`                     |Installation directory (absolute path)
-|`KLEENESTAR_IMAGE`               |`rschwarzer/kleenestar:0.0.5-alpha`   |Image to run
+|`KLEENESTAR_IMAGE`               |`rschwarzer/kleenestar:alpha`         |Image to run
 |`KLEENESTAR_PORT`                |`80`                                  |Host port, mapped to container port `8080`
 |`KLEENESTAR_EXTERNAL_URI`        |`http://<hostname>:<port>/`           |Public base URI (without `:80` for port 80)
 |`KLEENESTAR_UID`                 |`1654`                                |Numeric user id of the container user
 |`KLEENESTAR_SKIP_DOCKER_INSTALL` |                                      |`1` does not try to install Docker
 
-The installation directory defaults to `/opt/kleenestar` regardless of the working directory. Its owner is `root` with mode `755`. The `docker-compose.yml` and `.env` files belong to `root` with modes `644` and `600`, respectively. Container paths remain under `/app`: `data` holds the database, the token store and the search index. For an existing installation elsewhere, pass its directory through `KLEENESTAR_DIR`; the installer does not move existing data.
+The installation directory defaults to `/opt/kleenestar` regardless of the working directory. Its owner is `root` with mode `755`. The `docker-compose.yml` and `.env` files belong to `root` with modes `644` and `600`, respectively. Container paths remain under `/app`: `data` holds the database, the token store and the uploaded files. For an existing installation elsewhere, pass its directory through `KLEENESTAR_DIR`; the installer does not move existing data.
 
 The signing key of the sign-in tokens is generated per installation and kept in `.env`; the key in the shipped `settings/webexpress.settings.json` is published with the source and is overridden by the environment. Listener, public URI and signing key come from the environment set in `docker-compose.yml` and win over the settings files. Existing settings files are preserved on every run and stay writable for the application (the LDAP plugin saves its connections there).
 
@@ -55,7 +57,7 @@ Afterwards the web interface is available at `http://<hostname>/`; sign in as `a
 
 ### Locked out
 
-When nobody can sign in any more (password forgotten, account disabled, moved to LDAP or removed from the administrators group), start the container once with the access recovery switched on:
+When nobody can sign in any more (password forgotten, phone with the second factor lost, account disabled, moved to LDAP or removed from the administrators group), start the container once with the access recovery switched on:
 
 ```
 cd /opt/kleenestar
@@ -63,7 +65,7 @@ sudo KLEENESTAR_ADMIN_RECOVER=true docker compose up -d
 sudo docker compose logs | grep -A 6 "administrator account was recovered"
 ```
 
-The start makes `admin` an active, internal administrator again (or creates it anew when it was deleted) and prints a one-time link that sets a new password, valid for 24 hours. The current password keeps working until the link is used. Then switch the recovery off again with `sudo docker compose up -d`; every start with it issues a new link and spends the previous one.
+The start makes `admin` an active, internal administrator again (or creates it anew when it was deleted) and prints a one-time link that sets a new password and removes the second factor of the account, valid for 24 hours. The current password and the second factor stay in force until the link is used. Then switch the recovery off again with `sudo docker compose up -d`; every start with it issues a new link and spends the previous one.
 
 Each installer run updates `KLEENESTAR_IMAGE`, `KLEENESTAR_PORT` and `KLEENESTAR_EXTERNAL_URI` in `.env` from the supplied options or their defaults; the signing key and other settings are preserved. For a custom port, hostname or reverse proxy URL, supply the same options on every run. The public URI must match the address used in the browser so that form submissions, redirects and live requests stay on the same origin.
 
@@ -71,11 +73,13 @@ Each installer run updates `KLEENESTAR_IMAGE`, `KLEENESTAR_PORT` and `KLEENESTAR
 sudo KLEENESTAR_PORT=8090 KLEENESTAR_EXTERNAL_URI=https://kleenestar.example.com/ ./install.sh
 ```
 
+Behind a reverse proxy that terminates TLS, name the proxy as the container sees it in `docker-compose.yml` (`WEBEXPRESS_WebExpress__Security__TrustedProxies__0: 172.16.0.0/12`, an address or a range) and let it send `X-Forwarded-Proto` and `X-Forwarded-For`. Only then does KleeneStar announce `Strict-Transport-Security` and count failed sign-ins per visitor instead of per proxy.
+
 The installer applies a changed environment with `docker compose up -d`; a container restart alone does not apply changed environment variables.
 
 ## Uninstall
 
-The uninstaller stops and removes the Compose deployment, its network and local service images using `docker compose down --rmi all`. After successful removal, it deletes `docker-compose.yml` and `.env` (and with it the signing key) from the installation directory. It preserves database, token store, search index, settings, assets and packages. Docker remains installed.
+The uninstaller stops and removes the Compose deployment, its network and local service images using `docker compose down --rmi all`. After successful removal, it deletes `docker-compose.yml` and `.env` (and with it the signing key) from the installation directory. It preserves database, token store, uploaded files, settings, assets and packages. Docker remains installed.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/deinstall.sh | sudo bash
@@ -110,7 +114,7 @@ A plain `docker build` or the Visual Studio container build only produces an ima
 If PowerShell reports that script execution is disabled, run the script with a process-scoped bypass. This does not change the system policy:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File ../docker/publish.ps1 -Repository rschwarzer/kleenestar -Version alpha
+powershell -ExecutionPolicy Bypass -File ../docker/publish.ps1
 ```
 
 On Linux or macOS use the Bash script. It takes positional arguments `[version] [suffix] [repository]` and reads the feed from `WEBEXPRESS_FEED`:
@@ -124,17 +128,17 @@ Parameters of the PowerShell script:
 
 |Parameter     |Default                                           |Description
 |--------------|--------------------------------------------------|-----------------------------------------
-|`-Version`    |`<Version>` of `src/KleeneStar/KleeneStar.csproj` |Version number of the tag
-|`-Suffix`     |`alpha` without `-Version`, else none             |Tag suffix (`-Version 1.0` gives `1.0`, add `-Suffix beta` for `1.0-beta`)
+|`-Version`    |`alpha`                                           |Version of the tag
+|`-Suffix`     |none                                              |Tag suffix (`-Version 1.0` gives `1.0`, add `-Suffix beta` for `1.0-beta`)
 |`-Repository` |`rschwarzer/kleenestar`                           |Image name in the registry
 |`-Feed`       |`$env:WEBEXPRESS_FEED`, else `docker/feed`        |Folder with packages nuget.org does not carry
 
-Both scripts check Docker, Buildx, the running daemon and the sibling repositories first. They need a Docker login with write access to the repository (`docker login`). If needed, they create the `multiarch` builder (driver `docker-container`), because the default builder cannot produce multi-platform images. They then push the image and print the manifest. The default tag is `rschwarzer/kleenestar:0.0.5-alpha`, the image `install.sh` runs; after publishing another tag, set `KLEENESTAR_IMAGE` on the next installer run.
+Both scripts check Docker, Buildx, the running daemon and the sibling repositories first. They need a Docker login with write access to the repository (`docker login`). If needed, they create the `multiarch` builder (driver `docker-container`), because the default builder cannot produce multi-platform images. They then push the image and print the manifest. The default tag is `rschwarzer/kleenestar:alpha`, the image `install.sh` runs; after publishing another tag, set `KLEENESTAR_IMAGE` on the next installer run.
 
 Verify the result:
 
 ```sh
-docker buildx imagetools inspect rschwarzer/kleenestar:0.0.5-alpha
+docker buildx imagetools inspect rschwarzer/kleenestar:alpha
 ```
 
 The manifest must list `linux/amd64` and `linux/arm64`. The `unknown/unknown` entry is only the attestation manifest and not a separate image.

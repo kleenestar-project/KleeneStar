@@ -45,11 +45,29 @@
   <Project Path="../../KleeneStar.Ldap/src/KleeneStar.Ldap/KleeneStar.Ldap.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
+  <Project Path="../../KleeneStar.Mail/src/KleeneStar.Mail.Test/KleeneStar.Mail.Test.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="../../KleeneStar.Mail/src/KleeneStar.Mail/KleeneStar.Mail.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="../../KleeneStar.Mcp/src/KleeneStar.Mcp.Test/KleeneStar.Mcp.Test.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="../../KleeneStar.Mcp/src/KleeneStar.Mcp/KleeneStar.Mcp.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
   <Project Path="../../KleeneStar.Model/src/KleeneStar.Model.Sqlite/KleeneStar.Model.Sqlite.csproj" />
   <Project Path="../../KleeneStar.Model/src/Kleenestar.Model.Test/Kleenestar.Model.Test.csproj" />
   <Project Path="../../KleeneStar.Model/src/KleeneStar.Model/KleeneStar.Model.csproj" />
   <Project Path="../../KleeneStar.Portal/src/KleeneStar.Portal.Test/KleeneStar.Portal.Test.csproj" />
   <Project Path="../../KleeneStar.Portal/src/KleeneStar.Portal/KleeneStar.Portal.csproj" />
+  <Project Path="../../KleeneStar.Scim/src/KleeneStar.Scim.Test/KleeneStar.Scim.Test.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="../../KleeneStar.Scim/src/KleeneStar.Scim/KleeneStar.Scim.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
   <Project Path="../../KleeneStar.Seeder/src/KleeneStar.Seeder.Test/KleeneStar.Seeder.Test.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
@@ -62,6 +80,12 @@
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
   <Project Path="../../KleeneStar.Theme/src/KleeneStar.Theme/KleeneStar.Theme.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="KleeneStar.LoadTest/KleeneStar.LoadTest.csproj">
+    <BuildType Solution="DebugLocal|*" Project="Debug" />
+  </Project>
+  <Project Path="KleeneStar.Test/KleeneStar.Test.csproj">
     <BuildType Solution="DebugLocal|*" Project="Debug" />
   </Project>
   <Project Path="KleeneStar/KleeneStar.csproj" />

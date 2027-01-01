@@ -65,3 +65,6 @@ nunit-*.xml
 /.env
 /docker/feed/*.nupkg
 /src/KleeneStar/KleeneStar.csproj.user
+
+# reports of the load test
+load-report/

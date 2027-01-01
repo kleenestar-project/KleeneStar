@@ -8,10 +8,10 @@ The build context is the workspace folder that holds the KleeneStar repositories
 (set up by ..\install.ps1); the Dockerfile is KleeneStar\Dockerfile inside it.
 
 .PARAMETER Version
-Version number of the tag. Default: <Version> of src\KleeneStar\KleeneStar.csproj.
+Version of the tag. Default: alpha, the tag install.sh runs.
 
 .PARAMETER Suffix
-Tag suffix. Default: alpha when -Version is omitted, none when -Version is given.
+Tag suffix, appended to the version with a hyphen. Default: none.
 
 .PARAMETER Repository
 Image name in the registry. Default: rschwarzer/kleenestar.
@@ -21,10 +21,10 @@ Folder with WebExpress *.nupkg packages that nuget.org does not carry.
 Default: $env:WEBEXPRESS_FEED, else docker\feed (empty - everything from nuget.org).
 
 .EXAMPLE
-./docker/publish.ps1 -Version 0.0.5
+./docker/publish.ps1 -Version 0.0.6
 #>
 param(
-	[string]$Version = '',
+	[string]$Version = 'alpha',
 	[string]$Suffix = '',
 	[string]$Repository = 'rschwarzer/kleenestar',
 	[string]$Feed = $(if ($env:WEBEXPRESS_FEED) { $env:WEBEXPRESS_FEED } else { Join-Path $PSScriptRoot 'feed' })
@@ -41,11 +41,6 @@ function Stop-Publish([string]$Message, [string[]]$Instructions = @()) {
 $repo = Split-Path -Parent $PSScriptRoot
 $workspace = Split-Path -Parent $repo
 
-if (-not $Version) {
-	$csproj = Get-Content -Raw (Join-Path $repo 'src\KleeneStar\KleeneStar.csproj')
-	$Version = if ($csproj -match '<Version>([^<]+)</Version>') { $Matches[1] } else { '0.0.5' }
-	if (-not $PSBoundParameters.ContainsKey('Suffix')) { $Suffix = 'alpha' }
-}
 $tag = if ($Suffix) { "$Version-$Suffix" } else { $Version }
 
 # --- prerequisites ----------------------------------------------------------------------------
@@ -64,7 +59,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $repos = @('KleeneStar', 'KleeneStar.Model', 'KleeneStar.Core', 'KleeneStar.Portal', 'KleeneStar.Templates',
-	'KleeneStar.Automation', 'KleeneStar.Integration', 'KleeneStar.Ldap', 'KleeneStar.Calendar', 'KleeneStar.Poll', 'KleeneStar.Theme', 'KleeneStar.Help', 'KleeneStar.Seeder')
+	'KleeneStar.Automation', 'KleeneStar.Integration', 'KleeneStar.Mail', 'KleeneStar.Mcp', 'KleeneStar.Scim', 'KleeneStar.Ldap', 'KleeneStar.Calendar', 'KleeneStar.Poll', 'KleeneStar.Theme', 'KleeneStar.Help', 'KleeneStar.Seeder')
 foreach ($name in $repos) {
 	if (-not (Test-Path (Join-Path $workspace "$name\src"))) {
 		Stop-Publish "The repository $name is missing in $workspace." @(

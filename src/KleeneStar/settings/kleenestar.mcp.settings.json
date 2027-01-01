@@ -1,0 +1,32 @@
+{
+  // The settings of the MCP server (KleeneStar.Mcp), through which AI clients work with
+  // KleeneStar as the owner of a personal access token. A change needs a restart. Every value
+  // can be set by an environment variable as well, for example
+  // WEBEXPRESS_Plugins__kleenestar.mcp__AllowWrites=true.
+  "Plugins": {
+    "kleenestar.mcp": {
+
+      // false: the address answers 404.
+      "Enabled": true,
+
+      // true: the tools that change content (objects, appointments, polls, comments, transitions,
+      // decisions) are offered to tokens with the scope write:tickets. Structure and
+      // administration cannot be changed through MCP in either case.
+      "AllowWrites": false,
+
+      // The origins of web pages that may call the server, for example
+      // [ "https://ai.example.com" ]. Clients that are no web page need no entry.
+      "AllowedOrigins": [],
+
+      // The most requests one access token may send within a minute; more are answered with 429.
+      // 0: any number.
+      "MaxRequestsPerMinute": 120,
+
+      // The most entries of one answer, the most objects of one bulk change or deletion, and
+      // the largest attachment read or written.
+      "MaxPageSize": 100,
+      "MaxBulk": 50,
+      "MaxAttachmentKilobytes": 5120
+    }
+  }
+}

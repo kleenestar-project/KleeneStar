@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <Configurations>Debug;Release;DebugLocal</Configurations>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- the tests run the host as a process of its own, so its build is needed but none of its types -->
+  <ItemGroup>
+    <ProjectReference Include="..\KleeneStar\KleeneStar.csproj" ReferenceOutputAssembly="false" OutputItemType="HostAssembly" />
+  </ItemGroup>
+
+  <!-- tells the tests where the host of the same configuration was built to -->
+  <Target Name="WriteHostPath" AfterTargets="ResolveProjectReferences">
+    <MakeDir Directories="$(OutDir)" />
+    <WriteLinesToFile File="$(OutDir)host.path" Lines="@(HostAssembly->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+</Project>

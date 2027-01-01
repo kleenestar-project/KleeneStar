@@ -10,6 +10,11 @@ file (`WEBEXPRESS_WebExpress__Culture`, `WEBEXPRESS_Plugins__kleenestar.core__Da
   authentication and the `packages`, `assets` and `data` directories.
 - `kleenestar.core.settings.json` — the KleeneStar core plugin, under `Plugins:kleenestar.core`:
   the database provider, the provider assembly and the connection string.
+- `kleenestar.mcp.settings.json` — the MCP server for AI clients, under `Plugins:kleenestar.mcp`:
+  whether it answers, whether its tools may change content (off as shipped), and its limits.
+- `kleenestar.scim.settings.json` — the SCIM server for identity providers, under
+  `Plugins:kleenestar.scim`: the connections (none as shipped, which leaves it off) and the most
+  entries of one answer. The access token of a connection belongs into an environment variable.
 
 `WebExpress:Endpoints:*:Uri` is the address Kestrel listens on. `WebExpress:ExternalUri` is the
 public base address used for redirects and generated absolute URLs. Set the latter separately when
@@ -48,9 +53,38 @@ the whole sign-in at seven days. Signing out, ending a session on the profile an
 account take effect on the next request regardless of the lifetime: KleeneStar checks every
 request against the token store and the account's state.
 
+Personal access tokens created without an expiry date never expire, because
+`MaximumPersonalAccessTokenLifetime` is set to a hundred years (`36500.00:00:00`), which stands for
+no limit. A shorter value, such as `365.00:00:00`, caps every new token; the dialog then names the
+limit. Without the entry - in settings copied from an earlier version, for instance - the framework
+allows 90 days. Tokens that exist keep the lifetime they were signed with.
+
 One sign-in serves the core and the portal: `ApplicationGroups` names both applications in the group
 `kleenestar`, so each accepts the tokens issued for the other. A deployment that removes the
 group leaves the portal anonymous for a core sign-in.
+
+## Security headers
+
+Every answer - page, API, file, redirect or error - carries the security headers of WebExpress
+without any setting: a content security policy that runs scripts of the own origin only,
+`X-Frame-Options` and `frame-ancestors` against being embedded in other sites,
+`X-Content-Type-Options: nosniff`, a referrer, an opener and a permissions policy. Over https
+`Strict-Transport-Security` joins them.
+
+Where a reverse proxy terminates TLS, KleeneStar itself is reached over plain http and has to know
+which proxy to believe. `WebExpress:Security:TrustedProxies` lists it by address or range; its
+`X-Forwarded-Proto: https` then announces HSTS, and its `X-Forwarded-For` names the visitor for the
+sign-in throttle:
+
+```json
+"Security": {
+  "TrustedProxies": [ "172.16.0.0/12" ]
+}
+```
+
+The same block loosens or replaces single headers (`ContentSecurityPolicy`,
+`ContentSecurityPolicyReportOnly`, `HstsMaxAge`, `Headers`); a policy with `'unsafe-inline'` for scripts gives up
+the protection against injected scripts, and nothing KleeneStar ships needs it.
 
 ## Accounts and passwords
 
@@ -65,14 +99,21 @@ database is created with:
 
 |Key                    |Default                              |Meaning
 |-----------------------|-------------------------------------|------------------------------------------
-|`InitialPassword`      |empty                                |The password the account is created with. Empty: a random password in a `Release` build, `kleenestar` otherwise, printed on the console (a configured one is not printed). Read only when the database is created; longer than 256 characters fails the start.
-|`RequirePasswordChange`|left out: `true` in a `Release` build|The account has to set a password of its own at the first sign-in; every page leads it to the profile's security page until it did.
-|`RecoverAccess`        |`false`                              |Every start makes `admin` an active, internal member of the administrators group again (or creates it anew) and prints a one-time link on the console that sets a new password (24 hours). Switch it off once the link was used.
+|`InitialPassword`      |empty                                |The password the account is created with. Empty: a random password in a `Release` build, `kleenestar` otherwise, printed on the console by the first start only (a configured one is not printed). Read only when the database is created; longer than 256 characters fails the start.
+|`RequirePasswordChange`|left out: `true` in a `Release` build|The account has to set a password of its own at the first sign-in; every page leads it to the profile's security page until it did. Until then it creates no access token, and the change ends its other sessions.
+|`RecoverAccess`        |`false`                              |Every start makes `admin` an active, internal member of the administrators group again (or creates it anew) and prints a one-time link on the console that sets a new password and removes the second factor of the account (24 hours). Switch it off once the link was used.
 
 Pass the password as an environment variable
 (`WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword`) rather than writing it
 into a settings file. The console output never reaches the log file; in a container it is the
 container log (`docker compose logs`).
+
+`Plugins:kleenestar.core:SecondFactor:SecretKey` is the key the secrets of the authenticator apps
+are encrypted with (Base64, at least 256 bits). Left out, the signing key
+(`WebExpress:Authentication:SigningKey`) serves. **Before the signing key is replaced, enter the
+former one here**: without it no code of an authenticator app is accepted any more, and the
+accounts sign in with a recovery code or after an administrator's reset only. Pass it as an
+environment variable (`WEBEXPRESS_Plugins__kleenestar.core__SecondFactor__SecretKey`).
 
 ## Mail
 
@@ -112,6 +153,17 @@ Authority and callback must be https. Without `Provision`, an administrator crea
 with the source's key as its sign-in, and its first sign-in claims it by verified e-mail address.
 Keep the client secret out of the repository, for instance in
 `WEBEXPRESS_Plugins__kleenestar.core__Authentication__OpenIdConnect__0__ClientSecret`.
+
+`Authentication:RequireIdentityProvider` (`false` as shipped) makes the identity providers the only
+way to sign in. While it is `true`, no password is accepted, neither one kept here nor one of a
+directory, and sessions that began with one end. The account `admin` keeps its password as the
+emergency access; `Administrator:RecoverAccess` restores it. Before switching it on, sign in through
+the identity provider once, and move existing accounts to it: set the provider as their sign-in in
+the table of accounts, and the first sign-in claims them by verified e-mail address. An account that
+stays internal is not matched by name or address; its owner would get a second account.
+
+An account of an identity provider has no password to confirm the settings with. Administrators who
+sign in there open the setting pages only with `WebExpress:Security:ElevateSettings` set to `false`.
 
 LDAP directories and Active Directory come with the `KleeneStar.Ldap` plugin and are configured
 under its own id, `Plugins:kleenestar.ldap:Directories`, one entry per directory:

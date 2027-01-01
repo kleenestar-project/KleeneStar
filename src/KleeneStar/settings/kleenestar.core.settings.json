@@ -8,8 +8,8 @@
     "kleenestar.core": {
 
       // The database the core keeps its data in. "Assembly" names the provider-specific
-      // model assembly (KleeneStar.Model.Sqlite or KleeneStar.Model.SqlServer), whose
-      // static Create(connectionString) builds the context; "Provider" is the ADO.NET
+      // model assembly whose static Create(connectionString) builds the context;
+      // KleeneStar.Model.Sqlite is the only one there is; "Provider" is the ADO.NET
       // provider the diagnostics page opens a connection with. A value left out keeps the
       // sqlite default shown here; a relative data source is taken from the working directory.
       "Database": {
@@ -32,12 +32,44 @@
       // Release build) makes the account change it at the first sign-in. Both only act when the
       // database is created. "RecoverAccess": true makes every start restore the account (active,
       // internal, administrators group) and print a one-time link on the console that sets a
-      // new password; switch it off again once the link was used. Set the password through the
+      // new password and removes the second factor of the account; switch it off again once the
+      // link was used. Set the password through the
       // environment (WEBEXPRESS_Plugins__kleenestar.core__Administrator__InitialPassword)
       // rather than here.
       "Administrator": {
         "InitialPassword": "",
         "RecoverAccess": false
+      },
+
+      // The second factor of the accounts. "SecretKey" (Base64, at least 256 bits) encrypts the
+      // secrets of the authenticator apps; empty takes WebExpress:Authentication:SigningKey.
+      // Before the signing key is replaced, enter the former one here (better: through
+      // WEBEXPRESS_Plugins__kleenestar.core__SecondFactor__SecretKey), or no code of an
+      // authenticator app is accepted any more.
+      "SecondFactor": {
+        "SecretKey": ""
+      },
+
+      // The sign-in. "RequireIdentityProvider": true leaves it to the identity providers under
+      // "OpenIdConnect" (see the readme): no password is accepted any more, neither one kept here
+      // nor one of a directory, except the one of the account "admin", which stays the emergency
+      // access. Sessions that began with a password end; personal access tokens keep working.
+      "Authentication": {
+        "RequireIdentityProvider": false
+      },
+
+      // What the imports of the workspaces may read. "Directory" (below the data directory)
+      // holds one subdirectory per workspace key for import files. "Connections" offers
+      // databases by name to the workspaces listed ("*" for all; none without the list); the
+      // account of a connection should only read what those workspaces may see.
+      //   "Connections": {
+      //     "crm": { "Provider": "Sqlite", "ConnectionString": "Data Source=...", "Workspaces": "SALES" }
+      //   }
+      "Import": {
+        "Directory": "import",
+        "AllowLocalAddresses": false,
+        "MaxSizeMegabytes": 32,
+        "MaxRows": 10000
       }
     }
   }

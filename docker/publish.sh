@@ -5,10 +5,9 @@
 # (set up by ../install.sh); the Dockerfile is KleeneStar/Dockerfile inside it.
 #
 # Usage:   ./docker/publish.sh [version] [suffix] [repository]
-# Example: ./docker/publish.sh 0.0.5 alpha rschwarzer/kleenestar
-# Defaults: version from <Version> of src/KleeneStar/KleeneStar.csproj, repository
-#           "rschwarzer/kleenestar". The suffix defaults to "alpha" when the version is omitted
-#           and to none when a version is given (an explicit '' also means none).
+# Example: ./docker/publish.sh 0.0.6 alpha rschwarzer/kleenestar
+# Defaults: version "alpha", the tag install.sh runs; no suffix; repository
+#           "rschwarzer/kleenestar".
 # Environment: WEBEXPRESS_FEED  folder with WebExpress *.nupkg packages that nuget.org does not
 #                               carry (default: docker/feed, empty - everything from nuget.org)
 set -euo pipefail
@@ -24,10 +23,8 @@ die() {
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKSPACE="$(dirname "$REPO")"
 
-DEFAULT_VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$REPO/src/KleeneStar/KleeneStar.csproj" | head -n 1)"
-VERSION="${1:-${DEFAULT_VERSION:-0.0.5}}"
-if [ -z "${1:-}" ]; then DEFAULT_SUFFIX=alpha; else DEFAULT_SUFFIX=''; fi
-SUFFIX="${2-$DEFAULT_SUFFIX}"
+VERSION="${1:-alpha}"
+SUFFIX="${2:-}"
 REPOSITORY="${3:-rschwarzer/kleenestar}"
 FEED="${WEBEXPRESS_FEED:-$REPO/docker/feed}"
 
@@ -46,7 +43,7 @@ docker info >/dev/null 2>&1 \
 	|| die "The Docker daemon does not answer." "Start Docker Desktop (or: systemctl start docker) and run this script again."
 
 for repo in KleeneStar KleeneStar.Model KleeneStar.Core KleeneStar.Portal KleeneStar.Templates \
-	KleeneStar.Automation KleeneStar.Integration KleeneStar.Ldap KleeneStar.Calendar KleeneStar.Poll KleeneStar.Theme KleeneStar.Help KleeneStar.Seeder; do
+	KleeneStar.Automation KleeneStar.Integration KleeneStar.Mail KleeneStar.Mcp KleeneStar.Scim KleeneStar.Ldap KleeneStar.Calendar KleeneStar.Poll KleeneStar.Theme KleeneStar.Help KleeneStar.Seeder; do
 	[ -d "$WORKSPACE/$repo/src" ] \
 		|| die "The repository $repo is missing in $WORKSPACE." \
 			"The image is built from all KleeneStar repositories side by side." \

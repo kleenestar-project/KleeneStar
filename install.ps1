@@ -69,6 +69,9 @@ function Invoke-KleeneStarInstall {
 		'KleeneStar.Templates',
 		'KleeneStar.Automation',
 		'KleeneStar.Integration',
+		'KleeneStar.Mail',
+		'KleeneStar.Mcp',
+		'KleeneStar.Scim',
 		'KleeneStar.Ldap',
 		'KleeneStar.Calendar',
 		'KleeneStar.Poll',
@@ -77,7 +80,7 @@ function Invoke-KleeneStarInstall {
 		'KleeneStar.Seeder'
 	)
 	$webExpressRepos = @('WebExpress.WebCore', 'WebExpress.WebIndex', 'WebExpress.WebUI', 'WebExpress.WebApp')
-	$dotnetMajor = 10
+	$dotnetMajor = 11
 	$minFreeMb = 3072
 
 	$onWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
