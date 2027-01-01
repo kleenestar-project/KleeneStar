@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Version>0.0.6</Version>
+		<Version>0.0.7</Version>
 		<AssemblyVersion>$(VERSION).0</AssemblyVersion>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>net11.0</TargetFramework>
@@ -18,13 +18,13 @@
 		<DockerfileContext>..</DockerfileContext>
 		<DockerfileFile>..\..\Dockerfile</DockerfileFile>
 		<DockerfileRepository>rschwarzer/kleenestar</DockerfileRepository>
-		<ContainerImageTag>$(VERSION)-alpha</ContainerImageTag>
+		<ContainerImageTag>$(VERSION)-beta</ContainerImageTag>
 		<DockerfileBuildArguments Condition="'$(WEBEXPRESS_FEED)' != ''">--build-context nuget=$(WEBEXPRESS_FEED)</DockerfileBuildArguments>
 		<DockerfileRunArguments>-p 8080:8080</DockerfileRunArguments>
 	</PropertyGroup>
 	
 	<ItemGroup Condition="'$(Configuration)' != 'DebugLocal'">
-		<PackageReference Include="WebExpress.WebApp" Version="2.0.4-alpha" />
+		<PackageReference Include="WebExpress.WebApp" Version="2.0.5-beta" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(Configuration)' == 'DebugLocal'">

@@ -19,7 +19,7 @@
 services:
   kleenestar:
     hostname: ks
-    image: "rschwarzer/kleenestar:alpha"
+    image: "rschwarzer/kleenestar:beta"
     build:
       # the workspace folder holding the KleeneStar repositories side by side
       context: ..
