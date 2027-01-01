@@ -21,11 +21,8 @@ Install it directly with curl (as root):
 curl -fsSL https://raw.githubusercontent.com/kleenestar-project/KleeneStar/develop/docker/install.sh | sudo bash
 ```
 
-The script runs the image `rschwarzer/kleenestar:beta`, the tag of the beta phase.
-
-> **Before updating an installation on `alpha`:** the next installer run moves it to `beta`, without asking. Export its workspaces first, in the alpha version. The beta refuses a database whose first migration is older than `20261229172220_InitialCreate`: it does not start, and leaves the database unchanged. `sudo ./install.sh rschwarzer/kleenestar:alpha` goes back to the alpha version. All steps are in `KleeneStar.Core/docs/kleenestar.recovery.md`, *Updating during the beta phase*.
-
-With options: `curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 KLEENESTAR_IMAGE=rschwarzer/kleenestar:beta bash`. Alternatively copy the script to the server and run it as root:
+The script runs the image `rschwarzer/kleenestar:latest`.
+With options: `curl -fsSL <url> | sudo KLEENESTAR_PORT=8090 KLEENESTAR_IMAGE=rschwarzer/kleenestar:latest bash`. Alternatively copy the script to the server and run it as root:
 
 ```sh
 chmod +x install.sh
@@ -45,7 +42,7 @@ Optional environment variables:
 |Variable                         |Default                               |Description
 |---------------------------------|--------------------------------------|-----------------------------------------
 |`KLEENESTAR_DIR`                 |`/opt/kleenestar`                     |Installation directory (absolute path)
-|`KLEENESTAR_IMAGE`               |`rschwarzer/kleenestar:beta`          |Image to run
+|`KLEENESTAR_IMAGE`               |`rschwarzer/kleenestar:latest`        |Image to run
 |`KLEENESTAR_PORT`                |`80`                                  |Host port, mapped to container port `8080`
 |`KLEENESTAR_EXTERNAL_URI`        |`http://<hostname>:<port>/`           |Public base URI (without `:80` for port 80)
 |`KLEENESTAR_UID`                 |`1654`                                |Numeric user id of the container user
@@ -130,17 +127,17 @@ Parameters of the PowerShell script:
 
 |Parameter     |Default                                           |Description
 |--------------|--------------------------------------------------|-----------------------------------------
-|`-Version`    |`beta`                                            |Version of the tag
+|`-Version`    |`latest`                                          |Version of the tag
 |`-Suffix`     |none                                              |Tag suffix (`-Version 1.0` gives `1.0`, add `-Suffix beta` for `1.0-beta`)
 |`-Repository` |`rschwarzer/kleenestar`                           |Image name in the registry
 |`-Feed`       |`$env:WEBEXPRESS_FEED`, else `docker/feed`        |Folder with packages nuget.org does not carry
 
-Both scripts check Docker, Buildx, the running daemon and the sibling repositories first. They need a Docker login with write access to the repository (`docker login`). If needed, they create the `multiarch` builder (driver `docker-container`), because the default builder cannot produce multi-platform images. They then push the image and print the manifest. The default tag is `rschwarzer/kleenestar:beta`, the image `install.sh` runs; after publishing another tag, set `KLEENESTAR_IMAGE` on the next installer run.
+Both scripts check Docker, Buildx, the running daemon and the sibling repositories first. They need a Docker login with write access to the repository (`docker login`). If needed, they create the `multiarch` builder (driver `docker-container`), because the default builder cannot produce multi-platform images. They then push the image and print the manifest. The default tag is `rschwarzer/kleenestar:latest`, the image `install.sh` runs; after publishing another tag, set `KLEENESTAR_IMAGE` on the next installer run.
 
 Verify the result:
 
 ```sh
-docker buildx imagetools inspect rschwarzer/kleenestar:beta
+docker buildx imagetools inspect rschwarzer/kleenestar:latest
 ```
 
 The manifest must list `linux/amd64` and `linux/arm64`. The `unknown/unknown` entry is only the attestation manifest and not a separate image.
