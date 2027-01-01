@@ -28,6 +28,10 @@ namespace KleeneStar.Test
         [InlineData("/portal", true)]
         [InlineData("/portal/newrequest", true)]
         [InlineData("/portal/mine", true)]
+        [InlineData("/portal/services/it-services/knowledge", true)]
+        [InlineData("/portal/services/it-services/knowledge/SD-45000", true)]
+        [InlineData("/portal/services/it-services/knowledge/SD-45000/share", true)]
+        [InlineData("/portal/types/sd-servicerequest/new/software-license", true)]
         public async Task PageIsAccessible(string path, bool signedIn)
         {
             var page = await (signedIn ? host.Administrator : host.Anonymous).GetStringAsync(path, TestContext.Current.CancellationToken);
